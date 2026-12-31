@@ -122,15 +122,17 @@ BarWidget {
     foreground: root.tone
     dimmed: root.condition === "missing"
     readonly property string separator: root.vertical ? "\n" : " "
+    // The mouse comes last, like the icon of the computer's battery.
     text: {
-      const parts = ["󰍽"]
+      const parts = []
       if (root.condition === "error") parts.push(strings.t("bar.error"))
       else if (root.condition === "missing") parts.push(strings.t("bar.missing"))
       else {
+        if (root.battery) parts.push(strings.t("percent").arg(root.battery.percent))
         if (root.charging || root.full) parts.push("󱐋")
         if (root.low) parts.push("󰀦")
-        if (root.battery) parts.push(strings.t("percent").arg(root.battery.percent))
       }
+      parts.push("󰍽")
       return parts.join(separator)
     }
     tooltipText: root.battery ? strings.t("tooltip." + root.condition).arg(root.battery.percent)
