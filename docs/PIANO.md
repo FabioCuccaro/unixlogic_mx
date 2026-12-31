@@ -149,16 +149,18 @@ Risultati in [PROVE.md](PROVE.md). Scelte da conoscere:
 - le notifiche di batteria scarica e carica completa le manda il servizio, una volta per ciclo;
 - dopo una modifica ai file secondari del plugin serve `omarchy restart shell`.
 
-### Fase 4. Finestra (da fare)
+### Fase 4. Finestra (in corso)
 
 Finestra con il mouse al centro, come in [INTERFACCIA.md](INTERFACCIA.md). Il layout è approvato; l'aspetto grafico va rifinito con Fabio in questa fase.
 
 Fatta quando:
 
-- [ ] si apre e si usa senza lag sul computer di Fabio;
+- [x] si apre e si usa senza lag sul computer di Fabio;
 - [ ] il disegno del mouse è sempre visibile;
-- [ ] ogni modifica vale subito e si può annullare;
-- [ ] tutto si raggiunge da tastiera.
+- [x] ogni modifica vale subito e si può annullare;
+- [x] tutto si raggiunge da tastiera.
+
+Provata sul computer di Fabio: risultati e difetti da correggere in [PROVE.md](PROVE.md).
 
 ### Fase 5. Distribuzione (da fare)
 

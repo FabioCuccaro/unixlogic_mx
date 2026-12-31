@@ -128,8 +128,44 @@ Stesso ambiente, con il pannello sulla barra di Omarchy e il servizio avviato da
 ### Non provato
 
 - Notifica di batteria scarica: solo test automatici. Notifica di carica completa: non confermata sul computer.
-- Clic su "errore" per riavviare il servizio.
 - Nome del profilo nel pannello mentre Brave è attivo: visto solo in anteprima.
 - Barra verticale, più schermi, testi in italiano (Omarchy è in inglese).
-- Cambio di tema con il pannello già caricato.
 - Sospensione del computer e avvio automatico dopo un riavvio.
+
+## Fase 4: finestra (31 dicembre 2026)
+
+Finestra avviata con `quickshell -p app`, servizio vero e mouse collegato via Bluetooth. Prove fatte con Fabio.
+
+| Prova | Esito |
+| --- | --- |
+| Apertura, disegno e collegamento al servizio | Riuscita, con i dati veri del mouse |
+| Fluidità: ridimensionare, cambiare pagina, scorrere | Giudicata fluida da Fabio; nessuna misura |
+| Cambiare un'azione e un gesto | Valgono subito sul mouse |
+| Annulla e Ctrl+Z | Il file torna identico all'originale, commenti compresi |
+| Velocità e rotella | Valgono subito; la velocità cambiata dal pannello si aggiorna nella finestra |
+| Profilo per Telegram: creato, provato, tolto | L'azione vale solo in Telegram; tolto il profilo, il file torna identico |
+| Servizio fermato a finestra aperta | La barra mostra "errore"; un clic lo riavvia, poi barra e finestra si ricollegano da sole |
+| Cambio di tema a finestra aperta | I colori cambiano da soli, dopo la correzione qui sotto |
+| Uso da tastiera | Riuscito |
+| Chiusura | Il processo termina |
+
+### Corretto
+
+La finestra cercava il tema in `~/.config/omarchy/current`, che in Omarchy 4.6.3 non esiste, e usava i colori predefiniti. Il percorso giusto è `~/.local/state/omarchy/current`. A ogni cambio Omarchy sostituisce la cartella del tema, quindi si sorveglia `theme.name`, scritto subito dopo.
+
+### Da correggere in `app/ui/`
+
+1. **Passare da Gesti ad Azione cancella tutti i gesti, senza conferma.** Pulsanti, Pollice con dei gesti, clic su "Azione": nel file resta solo l'azione del clic, e tornando a "Gesti" le direzioni sono perse. "Annulla" li recupera solo finché la finestra è aperta. Durante le prove i gesti di Fabio sono spariti così un secondo dopo l'apertura, probabilmente per un clic involontario: in sette aperture di controllo la finestra non ha chiesto modifiche da sola.
+2. **Cornice tagliata nelle schede dei profili.** Aggiungere un profilo e guardare la sua scheda: la cornice sporge di 4 px (`Control.qml`) e l'area delle schede la taglia (`clip` in `Header.qml`).
+3. **Nome tecnico del profilo.** Aggiungendo `org.telegram.desktop` la scheda dice "Org-telegram-desktop".
+4. **La classe della finestra va scritta a mano, senza controllo.** Con "Telegram" si crea un profilo che non si attiva mai, senza avvisi. Meglio un elenco delle applicazioni aperte.
+5. **"Muto" è ambiguo.** Silenzia tutto il computer, mentre in un profilo ci si aspetta l'applicazione. Proposta: chiamarlo "Muto generale".
+6. **"Predefinita (predefinita)"** compare per il pollice nell'elenco delle azioni.
+7. **Disegno del mouse da affinare**, su richiesta di Fabio.
+
+### Non provato
+
+- Il pulsante "Riavvia il servizio" della finestra: il servizio è ripartito, ma non è certo da quale pulsante.
+- Mouse spento a finestra aperta.
+- File di configurazione con errori a finestra aperta.
+- Azioni con valore da scrivere: tasto, comando, workspace, pagina del menu.
