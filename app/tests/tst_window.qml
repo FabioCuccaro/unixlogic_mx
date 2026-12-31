@@ -1,0 +1,164 @@
+import QtQuick
+import QtTest
+import "../ui"
+import "../preview"
+
+// Drives the window with made-up data: qmltestrunner -input app/tests
+Item {
+  id: scene
+  width: 1280
+  height: 800
+
+  FakeService { id: service }
+  Main {
+    id: main
+    anchors.fill: parent
+    service: service
+    theme: Theme {}
+  }
+
+  TestCase {
+    name: "Window"
+    when: windowShown
+    property string original
+
+    function initTestCase() { original = JSON.stringify(service.config) }
+
+    function init() {
+      service.config = JSON.parse(original)
+      service.online = true
+      main.history = []
+      main.profile = ""
+      main.page = "buttons"
+      main.selected = "thumb"
+      scene.width = 1280
+      scene.height = 800
+      waitForRendering(scene)
+    }
+
+    // The visible control with this accessible name.
+    function find(name, item) {
+      item = item || main
+      if (!item.visible) return null
+      if (item.clicked !== undefined && item.name === name) return item
+      for (const child of item.children) {
+        const found = find(name, child)
+        if (found) return found
+      }
+      return null
+    }
+    function press(name) {
+      // Lets the last change settle, as a hand would.
+      wait(50)
+      const item = find(name)
+      verify(item, name)
+      mouseClick(item)
+    }
+
+    function test_an_action_is_changed_and_undone() {
+      press("Avanti: Alza volume")
+      compare(main.selected, "forward")
+      press("Muto")
+      compare(service.config.buttons.forward, "mute")
+      press("Annulla")
+      compare(service.config.buttons.forward, "volume-up")
+      compare(main.history.length, 0)
+    }
+
+    function test_a_gesture_leaves_the_others() {
+      press("Destra: Workspace dopo")
+      press("Play / pausa")
+      compare(service.config.buttons.thumb.right, "play-pause")
+      compare(service.config.buttons.thumb.click, "menu")
+    }
+
+    function test_gestures_on_and_off() {
+      press("Azione")
+      compare(service.config.buttons.thumb, "menu")
+      press("Gesti")
+      compare(service.config.buttons.thumb.click, "menu")
+      keyClick(Qt.Key_Z, Qt.ControlModifier)
+      keyClick(Qt.Key_Z, Qt.ControlModifier)
+      compare(service.config.buttons.thumb.left, "workspace-previous")
+    }
+
+    function test_a_profile_changes_only_itself() {
+      press("Chromium")
+      press("Pollice: Gesti")
+      press("Azione")
+      compare(service.config.profiles.chromium.buttons.thumb, "menu")
+      compare(service.config.buttons.thumb.click, "menu")
+      press("Come in Tutte")
+      compare(service.config.profiles.chromium.buttons.thumb, undefined)
+    }
+
+    function test_a_new_profile() {
+      main.addProfile("Brave-Browser")
+      compare(service.config.profiles["brave-browser"].apps, ["Brave-Browser"])
+      compare(main.profile, "brave-browser")
+    }
+
+    function test_the_wheel_mode() {
+      press("Scorrimento")
+      press("Scatti")
+      compare(JSON.stringify(service.config.wheel), '{"mode":"ratchet","smartshift":255}')
+      press("SmartShift")
+      compare(service.config.wheel.smartshift, 10)
+      press("Libera")
+      compare(service.config.wheel.mode, "free")
+      press("Volume")
+      compare(service.config.thumbwheel.left + " " + service.config.thumbwheel.right, "volume-down volume-up")
+    }
+
+    function test_nothing_changes_without_the_service() {
+      service.online = false
+      press("Avanti: Alza volume")
+      const before = JSON.stringify(service.config)
+      main.change(["buttons", "forward"], "mute")
+      compare(JSON.stringify(service.config), before)
+    }
+
+    function test_the_keyboard_reaches_the_controls() {
+      const item = find("Puntamento")
+      item.forceActiveFocus()
+      keyClick(Qt.Key_Space)
+      compare(main.page, "pointer")
+      press("1600")
+      compare(service.config.pointer.dpi, 1600)
+    }
+
+    // Controls of one page never cover each other, at any size.
+    function overlaps(item, found) {
+      if (!item.visible) return found
+      if (item.clicked !== undefined && item.name) found.push(item)
+      else for (const child of item.children) overlaps(child, found)
+      return found
+    }
+    function test_no_overlaps_data() {
+      const rows = []
+      for (const size of [[1280, 800], [1920, 1050], [1080, 620], [900, 700], [1000, 480], [640, 800], [480, 700], [420, 400]])
+        for (const page of main.pages) rows.push({ tag: page.key + " " + size.join("x"), page: page.key, size: size })
+      return rows
+    }
+    function test_no_overlaps(data) {
+      main.page = data.page
+      scene.width = data.size[0]
+      scene.height = data.size[1]
+      waitForRendering(scene)
+      const items = overlaps(main, []).map(item => ({ name: item.name, at: item.mapToItem(scene, 0, 0, item.width, item.height), scrolls: scrolls(item) }))
+      verify(items.length > 4)
+      for (let i = 0; i < items.length; i++)
+        for (let j = i + 1; j < items.length; j++) {
+          // What scrolls is clipped by its list.
+          if (items[i].scrolls !== items[j].scrolls) continue
+          const a = items[i].at, b = items[j].at
+          const apart = a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1
+          verify(apart, items[i].name + " / " + items[j].name)
+        }
+    }
+    function scrolls(item) {
+      for (let up = item.parent; up; up = up.parent) if (up.contentHeight !== undefined && up.flick !== undefined) return up
+      return null
+    }
+  }
+}
