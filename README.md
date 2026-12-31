@@ -2,7 +2,7 @@
 
 Gestione dei mouse Logitech MX per [Omarchy](https://omarchy.org) e Linux, sul modello di Logi Options+.
 
-**Stato:** il servizio funziona sull'MX Master 3S via Bluetooth. Widget e finestra non ci sono ancora.
+**Stato:** servizio, profili per applicazione e pannello nella barra funzionano sull'MX Master 3S via Bluetooth. La finestra è in lavorazione.
 
 ## Uso
 
@@ -18,6 +18,20 @@ systemctl --user enable --now unixlogicd      # avvio automatico
 ```
 
 Dopo una modifica al file: `unixlogicctl reload`. Stato e batteria: `unixlogicctl status`. Le azioni disponibili sono elencate nel file stesso.
+
+### Pannello nella barra
+
+Serve Omarchy 4 o successivo, con il servizio in funzione.
+
+```sh
+cp -rT plugin ~/.config/omarchy/plugins/io.github.fabiocuccaro.unixlogic-mx
+omarchy-shell shell reloadPlugins
+omarchy plugin enable io.github.fabiocuccaro.unixlogic-mx --section right
+```
+
+Per aggiornarlo si ripete la copia, poi `omarchy restart shell`. Per toglierlo: `omarchy plugin remove io.github.fabiocuccaro.unixlogic-mx`.
+
+### Permessi e rimozione
 
 L'utente deve poter usare il mouse e `/dev/uinput`. Se è installato Solaar è già così; altrimenti serve la regola [`packaging/udev/60-unixlogic.rules`](packaging/udev/60-unixlogic.rules) in `/etc/udev/rules.d/`. Solaar, logiops e Mouse Master non vanno tenuti aperti insieme al servizio.
 

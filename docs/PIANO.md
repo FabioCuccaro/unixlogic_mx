@@ -130,16 +130,24 @@ Risultati in [PROVE.md](PROVE.md). Scelte da conoscere:
 - i profili si leggono e si controllano, ma il cambio in base alla finestra arriva con la fase 3;
 - senza mouse il servizio lo cerca una volta al secondo; con il mouse collegato lavora solo a eventi.
 
-### Fase 3. Profili e widget (in corso)
+### Fase 3. Profili e widget (fatta)
 
 Cambio profilo in base alla finestra attiva e pannello nella barra, come in [INTERFACCIA.md](INTERFACCIA.md).
 
 Fatta quando:
 
-- [ ] il profilo cambia passando da un'applicazione all'altra;
-- [ ] il widget mostra quando il mouse è in carica;
-- [ ] il widget segnala se il servizio è fermo o il mouse è scollegato;
-- [ ] il widget segue il tema attivo.
+- [x] il profilo cambia passando da un'applicazione all'altra;
+- [x] il widget mostra quando il mouse è in carica;
+- [x] il widget segnala se il servizio è fermo o il mouse è scollegato;
+- [x] il widget segue il tema attivo.
+
+Risultati in [PROVE.md](PROVE.md). Scelte da conoscere:
+
+- il pannello riceve lo stato dal servizio a ogni cambiamento (comando `watch`), senza interrogarlo di continuo;
+- velocità e rotella cambiate dal pannello si salvano nel file mantenendo i commenti; se il profilo attivo ha già quel valore cambia lì, altrimenti nella base;
+- se un pulsante è premuto, il cambio di profilo aspetta il rilascio: un pulsante restituito al mouse mentre è premuto non segnalerebbe più il rilascio;
+- le notifiche di batteria scarica e carica completa le manda il servizio, una volta per ciclo;
+- dopo una modifica ai file secondari del plugin serve `omarchy restart shell`.
 
 ### Fase 4. Finestra (da fare)
 
