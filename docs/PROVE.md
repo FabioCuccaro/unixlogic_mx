@@ -155,6 +155,8 @@ La finestra cercava il tema in `~/.config/omarchy/current`, che in Omarchy 4.6.3
 
 ### Da correggere in `app/ui/`
 
+Punti 1-6 corretti dopo queste prove e controllati solo con dati di prova: **vanno riprovati sul computer**. Il punto 7 è nella PR #10.
+
 1. **Passare da Gesti ad Azione cancella tutti i gesti, senza conferma.** Pulsanti, Pollice con dei gesti, clic su "Azione": nel file resta solo l'azione del clic, e tornando a "Gesti" le direzioni sono perse. "Annulla" li recupera solo finché la finestra è aperta. Durante le prove i gesti di Fabio sono spariti così un secondo dopo l'apertura, probabilmente per un clic involontario: in sette aperture di controllo la finestra non ha chiesto modifiche da sola.
 2. **Cornice tagliata nelle schede dei profili.** Aggiungere un profilo e guardare la sua scheda: la cornice sporge di 4 px (`Control.qml`) e l'area delle schede la taglia (`clip` in `Header.qml`).
 3. **Nome tecnico del profilo.** Aggiungendo `org.telegram.desktop` la scheda dice "Org-telegram-desktop".

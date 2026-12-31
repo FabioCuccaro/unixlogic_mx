@@ -4,6 +4,8 @@ import QtQuick
 Raised {
   id: root
   required property var app
+  // The user wants a new profile; `x` is where the button is.
+  signal adding(real x)
   theme: app.theme
   radius: 0
   depth: 4
@@ -37,15 +39,19 @@ Raised {
   Flickable {
     id: tabs
     visible: root.app.perApp
-    x: root.app.narrow ? 12 : 224
-    y: root.app.narrow ? 60 : 10
-    width: (root.app.narrow ? root.width - 12 : battery.x - 24) - x
-    height: 44
+    // Wider than the tabs by the focus frame around them.
+    readonly property int frame: 5
+    x: (root.app.narrow ? 12 : 224) - frame
+    y: (root.app.narrow ? 60 : 10) - frame
+    width: (root.app.narrow ? root.width - 12 : battery.x - 24) + frame - x
+    height: 44 + 2 * frame
     clip: true
-    contentWidth: row.width
+    contentWidth: row.width + 2 * frame
     flickableDirection: Flickable.HorizontalFlick
     Row {
       id: row
+      x: tabs.frame
+      y: tabs.frame
       spacing: 6
       Repeater {
         model: [""].concat(root.app.profiles)
@@ -53,7 +59,7 @@ Raised {
           id: tab
           required property string modelData
           theme: root.theme
-          name: modelData === "" ? "Tutte" : modelData.charAt(0).toUpperCase() + modelData.slice(1)
+          name: modelData === "" ? "Tutte" : root.app.profileName(modelData)
           role: Accessible.PageTab
           checked: root.app.profile === modelData
           width: text.implicitWidth + 32
@@ -75,25 +81,14 @@ Raised {
         }
       }
       PushButton {
-        visible: !adding.visible
+        id: plus
         theme: root.theme
         name: "Aggiungi applicazione"
         text: "+"
         implicitWidth: 44
         implicitHeight: 40
         enabled: root.app.service.online
-        onClicked: { adding.visible = true; adding.focusInput() }
-      }
-      Field {
-        id: adding
-        visible: false
-        theme: root.theme
-        width: 250
-        implicitHeight: 40
-        name: "Classe della finestra"
-        hint: "classe, per esempio chromium"
-        onAccepted: value => { root.app.addProfile(value); text = ""; visible = false }
-        Keys.onEscapePressed: { text = ""; visible = false }
+        onClicked: root.adding(plus.mapToItem(root, 0, 0).x)
       }
     }
   }

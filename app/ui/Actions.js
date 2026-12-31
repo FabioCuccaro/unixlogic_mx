@@ -15,7 +15,7 @@ const WITH_VALUE = [
 ]
 const NAMES = {
   "default": "Predefinita", "none": "Nessuna", "volume-up": "Alza volume", "volume-down": "Abbassa volume",
-  "mute": "Muto", "play-pause": "Play / pausa", "next-track": "Brano dopo", "previous-track": "Brano prima",
+  "mute": "Muto generale", "play-pause": "Play / pausa", "next-track": "Brano dopo", "previous-track": "Brano prima",
   "workspace-next": "Workspace dopo", "workspace-previous": "Workspace prima", "menu": "Menu Omarchy"
 }
 const DEFAULTS = {

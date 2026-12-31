@@ -5,12 +5,12 @@ Finestra delle impostazioni (fase 4), come in [INTERFACCIA.md](../docs/INTERFACC
 ```sh
 quickshell -p app                                      # con il servizio
 QML_XHR_ALLOW_FILE_READ=1 qml6 app/preview/Preview.qml # con dati di prova
-qmltestrunner -input app/tests                         # test
+/usr/lib/qt6/bin/qmltestrunner -input app/tests         # test (su Arch; senza percorso è quello di Qt 5)
 ```
 
 | Cartella | Contenuto |
 | --- | --- |
-| `shell.qml`, `Service.qml`, `ThemeFile.qml` | collegamento a Quickshell: finestra, socket, tema |
+| `shell.qml`, `Service.qml`, `ThemeFile.qml`, `OpenApps.qml` | collegamento a Quickshell: finestra, socket, tema, applicazioni aperte |
 | `ui/` | l'interfaccia, senza dipendenze da Quickshell o Omarchy |
 | `preview/` | servizio simulato |
 | `tests/` | test con il servizio simulato |
@@ -40,8 +40,10 @@ Facoltativo: `{"result":"pressed","key":"thumb"}` quando si preme un pulsante su
 - **Easy-Switch** mostra solo la posizione attuale: il servizio non sa ancora cambiare computer né leggere i nomi.
 - **Impostazioni** mostra solo ciò che esiste: file, profili e stato. Mancano avvio automatico e notifiche.
 
-## Non provato
+## Profili
 
-- L'avvio con Quickshell e il tema letto da Omarchy.
-- Il servizio vero con il mouse collegato: provato solo senza mouse, con un collegamento di prova al posto di `Service.qml`.
-- Fluidità sul computer di Fabio.
+Il + in alto propone le applicazioni con una finestra aperta. Le altre si aggiungono scrivendo la classe; se nessuna finestra aperta la usa, la finestra avvisa. Il nome mostrato è quello dell'applicazione, a meno che nel file il profilo abbia un nome scelto a mano.
+
+## Prove
+
+Risultati sul computer di Fabio in [PROVE.md](../docs/PROVE.md). Non ancora provato: l'elenco delle applicazioni aperte (`OpenApps.qml`).
