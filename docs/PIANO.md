@@ -20,6 +20,8 @@ Dalla prova di Mouse Master, che a Fabio non è bastato:
 - stato **in carica** visibile, non solo la percentuale;
 - disegno del mouse sempre visibile.
 
+Prima si completa il 3S via Bluetooth. Il ricevitore USB e altri mouse Logitech vengono dopo, nella fase 6, ma il codice va predisposto da subito.
+
 Fuori ambito: Flow, tastiere, altre marche, macOS e Windows.
 
 ## Architettura
@@ -57,6 +59,9 @@ packaging/       udev, systemd, AUR
 Regole:
 
 - Il servizio è l'unico a parlare con il mouse.
+- Ciò che è specifico del 3S (identificativo, nomi e posizione dei pulsanti, disegno) sta in una descrizione del modello, non sparso nel codice.
+- Le funzioni disponibili si chiedono al mouse; finestra e pannello mostrano solo quelle presenti.
+- Il tipo di collegamento e l'indice dispositivo (`0xFF` via Bluetooth, da 1 a 6 con un ricevitore) sono parametri, mai costanti nel resto del codice.
 - `core` non dipende dall'hardware, così gesti e profili si provano con test automatici.
 - Il mouse si legge a eventi: niente attese fisse in un ciclo. Gli eventi ricevuti durante una richiesta si mettono in coda.
 - Ogni azione gestisce pressione **e** rilascio, così tenendo premuto "avanti" il volume continua a salire.
@@ -137,6 +142,19 @@ Fatta quando:
 ### Fase 5. Distribuzione (da fare)
 
 Pacchetto AUR, plugin installabile con `omarchy plugin add`, guida all'uso e alla disinstallazione.
+
+### Fase 6. Ricevitore USB e altri modelli (da fare)
+
+Prima il 3S di Fabio con il suo ricevitore USB, poi altri mouse Logitech con HID++ 2.0. Ogni modello nuovo richiede la sua descrizione, il suo disegno e una prova su un mouse vero.
+
+Fatta quando:
+
+- [ ] è annotato in `PROVE.md` il tipo di ricevitore di Fabio, senza numero di serie;
+- [ ] il 3S si trova tramite il ricevitore e si leggono funzioni, pulsanti, batteria e DPI;
+- [ ] cattura, gesti e restituzione dei pulsanti funzionano come via Bluetooth;
+- [ ] la cattura riprende dopo aver spento e riacceso il mouse, e dopo aver tolto e rimesso il ricevitore;
+- [ ] passando dal Bluetooth al ricevitore restano le stesse impostazioni;
+- [ ] un modello non riconosciuto dà un messaggio chiaro e non viene modificato.
 
 ## Chi fa cosa
 
