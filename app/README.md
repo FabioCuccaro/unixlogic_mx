@@ -17,9 +17,9 @@ qmltestrunner -input app/tests                         # test
 
 `ui/mouse.svg` è una copia di `docs/interfaccia/mouse.svg`.
 
-## Comandi che servono nel servizio
+## Comandi del servizio
 
-Oltre a `status`, `watch` e `reload`, la finestra usa due comandi che `unixlogicd` **non ha ancora**. Senza, si apre ma non legge né cambia la configurazione.
+Oltre a `status`, `watch` e `reload`, la finestra usa due comandi aggiunti con la PR #8. Con un servizio precedente si apre ma non legge né cambia la configurazione.
 
 ```json
 {"command":"config"}
@@ -42,5 +42,6 @@ Facoltativo: `{"result":"pressed","key":"thumb"}` quando si preme un pulsante su
 
 ## Non provato
 
-- L'avvio con Quickshell, il tema letto da Omarchy e il collegamento al servizio vero.
+- L'avvio con Quickshell e il tema letto da Omarchy.
+- Il servizio vero con il mouse collegato: provato solo senza mouse, con un collegamento di prova al posto di `Service.qml`.
 - Fluidità sul computer di Fabio.

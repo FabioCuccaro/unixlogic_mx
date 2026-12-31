@@ -45,6 +45,8 @@ QtObject {
     if (message.result === "status") {
       status = message
       online = true
+      // The bar or the command line may have changed the file.
+      send({ command: "config" })
     } else if (message.result === "config") {
       config = message.config
       file = message.file
