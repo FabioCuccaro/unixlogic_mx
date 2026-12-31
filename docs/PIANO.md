@@ -104,7 +104,7 @@ Risultati e versioni in [PROVE.md](PROVE.md).
 - lettura di hidraw, ricerca del mouse e riconnessione restano a noi;
 - è giovane e richiede Rust 1.100: si aggiorna solo ripetendo le prove. Nella fase 2 va usato solo dentro `crates/hid`, così si può sostituire (oggi lo usa anche `unixlogic-probe`).
 
-### Fase 2. Servizio (da fare)
+### Fase 2. Servizio (fatta)
 
 Configurazione, azioni, gesti, rotelle, DPI, SmartShift, `unixlogicctl`, unità systemd e regola udev.
 
@@ -112,11 +112,18 @@ Azioni: tasto o combinazione, comando, volume, multimedia, workspace, menu di Om
 
 Fatta quando:
 
-- [ ] avanti e indietro regolano il volume, anche tenuti premuti;
-- [ ] pollice con movimento a sinistra e a destra cambia workspace;
-- [ ] un file di configurazione errato dà un messaggio chiaro e resta attiva l'ultima configurazione valida;
-- [ ] fermando il servizio il mouse torna come prima;
-- [ ] gesti, profili e configurazione hanno test automatici.
+- [x] avanti e indietro regolano il volume, anche tenuti premuti;
+- [x] pollice con movimento a sinistra e a destra cambia workspace;
+- [x] un file di configurazione errato dà un messaggio chiaro e resta attiva l'ultima configurazione valida;
+- [x] fermando il servizio il mouse torna come prima;
+- [x] gesti, profili e configurazione hanno test automatici.
+
+Risultati in [PROVE.md](PROVE.md). Scelte da conoscere:
+
+- volume e multimedia passano da una tastiera virtuale (`uinput`), quindi ripetizione e indicatore a schermo sono quelli di Omarchy;
+- un'impostazione assente dal file non viene toccata; quelle cambiate tornano al valore originale quando si tolgono o il servizio si ferma;
+- i profili si leggono e si controllano, ma il cambio in base alla finestra arriva con la fase 3;
+- senza mouse il servizio lo cerca una volta al secondo; con il mouse collegato lavora solo a eventi.
 
 ### Fase 3. Profili e widget (da fare)
 
