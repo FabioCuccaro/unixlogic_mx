@@ -28,6 +28,9 @@ Item {
       service.config = JSON.parse(original)
       service.online = true
       main.history = []
+      main.kept = ({})
+      main.applications = [{ app: "org.telegram.desktop", name: "Telegram" }, { app: "chromium", name: "Chromium" },
+                           { app: "com.mitchellh.ghostty", name: "" }]
       main.profile = ""
       main.page = "buttons"
       main.selected = "thumb"
@@ -58,7 +61,7 @@ Item {
     function test_an_action_is_changed_and_undone() {
       press("Avanti: Alza volume")
       compare(main.selected, "forward")
-      press("Muto")
+      press("Muto generale")
       compare(service.config.buttons.forward, "mute")
       press("Annulla")
       compare(service.config.buttons.forward, "volume-up")
@@ -73,19 +76,37 @@ Item {
     }
 
     function test_gestures_on_and_off() {
+      const before = JSON.stringify(service.config.buttons.thumb)
       press("Azione")
+      compare(JSON.stringify(service.config.buttons.thumb), before)
+      press("Tieni i gesti")
+      compare(JSON.stringify(service.config.buttons.thumb), before)
+      press("Azione")
+      press("Togli i gesti")
       compare(service.config.buttons.thumb, "menu")
+      // The gestures come back, with the action chosen meanwhile as the click.
+      press("Play / pausa")
       press("Gesti")
-      compare(service.config.buttons.thumb.click, "menu")
-      keyClick(Qt.Key_Z, Qt.ControlModifier)
-      keyClick(Qt.Key_Z, Qt.ControlModifier)
+      compare(service.config.buttons.thumb.click, "play-pause")
       compare(service.config.buttons.thumb.left, "workspace-previous")
+      for (let step = 0; step < 3; step++) keyClick(Qt.Key_Z, Qt.ControlModifier)
+      compare(JSON.stringify(service.config.buttons.thumb), before)
+    }
+
+    function test_the_question_about_gestures_goes_away() {
+      press("Azione")
+      verify(find("Togli i gesti"))
+      press("Avanti: Alza volume")
+      verify(!find("Togli i gesti"))
+      press("Pollice: Gesti")
+      verify(!find("Togli i gesti"))
     }
 
     function test_a_profile_changes_only_itself() {
       press("Chromium")
       press("Pollice: Gesti")
       press("Azione")
+      press("Togli i gesti")
       compare(service.config.profiles.chromium.buttons.thumb, "menu")
       compare(service.config.buttons.thumb.click, "menu")
       press("Come in Tutte")
@@ -96,6 +117,58 @@ Item {
       main.addProfile("Brave-Browser")
       compare(service.config.profiles["brave-browser"].apps, ["Brave-Browser"])
       compare(main.profile, "brave-browser")
+    }
+
+    function test_names_of_applications() {
+      compare(main.appName("org.telegram.desktop"), "Telegram")
+      compare(main.appName("com.mitchellh.ghostty"), "Ghostty")
+      compare(main.appName("brave-web.whatsapp.com__-Default"), "Whatsapp")
+      compare(main.appName("brave-browser"), "Brave browser")
+      compare(main.appName("code"), "Code")
+      main.applications = [{ app: "code", name: "Visual Studio Code" }]
+      compare(main.appName("Code"), "Visual Studio Code")
+      service.set("lavoro", ["apps"], ["code"])
+      compare(main.profileName("lavoro"), "Lavoro")
+    }
+
+    function test_an_open_application_is_chosen() {
+      press("Aggiungi applicazione")
+      verify(!find("Chromium", find("Telegram").parent))
+      press("Telegram")
+      compare(service.config.profiles["org-telegram-desktop"].apps, ["org.telegram.desktop"])
+      compare(main.profile, "org-telegram-desktop")
+      verify(find("Telegram"))
+      verify(!find("Ghostty"))
+    }
+
+    function type(text) { for (const letter of text) keyClick(letter) }
+    function test_a_typed_application() {
+      // The name leads to the class.
+      press("Aggiungi applicazione")
+      type("telegram")
+      keyClick(Qt.Key_Return)
+      compare(service.config.profiles["org-telegram-desktop"].apps, ["org.telegram.desktop"])
+      // One that is not open is added as written.
+      press("Aggiungi applicazione")
+      type("gimp")
+      keyClick(Qt.Key_Return)
+      compare(service.config.profiles.gimp.apps, ["gimp"])
+      // One with a profile is only shown.
+      main.addProfile("Chromium")
+      compare(main.profile, "chromium")
+      press("Aggiungi applicazione")
+      keyClick(Qt.Key_Escape)
+      compare(main.profiles.length, 3)
+      verify(!find("Ghostty"))
+    }
+
+    function test_the_default_action_has_one_name() {
+      press("Avanti: Alza volume")
+      verify(find("Avanti (predefinita)"))
+      press("Pollice: Gesti")
+      press("Azione")
+      press("Togli i gesti")
+      verify(find("Predefinita"))
     }
 
     function test_the_wheel_mode() {

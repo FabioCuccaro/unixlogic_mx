@@ -9,11 +9,17 @@ FocusScope {
   // The text of mouse.svg, also from outside: plain QML may not read files.
   property string drawing: ""
 
+  // The applications open now, as { app, name }: the class of the window and a
+  // name to show, which may be empty.
+  property var applications: []
+
   property string page: "buttons"
   // Empty for the settings of every application.
   property string profile: ""
   property string selected: "thumb"
   property var history: []
+  // The gestures of buttons turned to a single action, to give them back.
+  property var kept: ({})
 
   readonly property bool narrow: width < 1080
   readonly property var pages: [
@@ -68,9 +74,40 @@ FocusScope {
     for (const entry of last.entries) service.set(last.profile, entry.path, entry.value)
   }
   function addProfile(app) {
-    const name = app.toLowerCase().replace(/[^a-z0-9_-]+/g, "-")
-    if (profiles.indexOf(name) < 0) service.set(name, ["apps"], [app])
+    let name = profileOf(app)
+    if (name === "") {
+      name = slug(app)
+      for (let next = 2; profiles.indexOf(name) >= 0; next++) name = slug(app) + "-" + next
+      service.set(name, ["apps"], [app])
+    }
     profile = name
+  }
+  function slug(app) { return app.toLowerCase().replace(/[^a-z0-9_-]+/g, "-") }
+  function classes(profile) { return lookup(config, ["profiles", profile, "apps"]) || [] }
+  // The profile that already has this window class; empty if none.
+  function profileOf(app) {
+    return profiles.find(name => classes(name).some(other => other.toLowerCase() === app.toLowerCase())) || ""
+  }
+  // A name to read for a window class, such as org.telegram.desktop.
+  function appName(app) {
+    const open = applications.find(entry => entry.app.toLowerCase() === app.toLowerCase())
+    if (open && open.name) return open.name
+    // Web applications of the browsers: brave-web.whatsapp.com__-Default.
+    const site = app.match(/^[a-z]+-(?:www\.|web\.)?([^_]+)\.[a-z]+__/i)
+    let name = site ? site[1] : app
+    const parts = name.split(".")
+    if (parts.length > 2) {
+      if (/^(desktop|app|client)$/i.test(parts[parts.length - 1])) parts.pop()
+      name = parts[parts.length - 1]
+    }
+    name = name.replace(/[-_]+/g, " ").trim() || app
+    return name.charAt(0).toUpperCase() + name.slice(1)
+  }
+  function profileName(profile) {
+    const app = classes(profile)[0]
+    // A name written by hand in the file is kept.
+    if (app && profile.replace(/-[0-9]+$/, "") === slug(app).replace(/-[0-9]+$/, "")) return appName(app)
+    return profile.charAt(0).toUpperCase() + profile.slice(1)
   }
 
   Connections {
@@ -88,6 +125,7 @@ FocusScope {
     z: 2
     app: root
     width: parent.width
+    onAdding: x => { addition.panelX = x; addition.show() }
   }
   Rectangle {
     id: notice
@@ -130,6 +168,12 @@ FocusScope {
     }
     sourceComponent: ({ buttons: buttonsPage, pointer: pointerPage, scroll: scrollPage,
                         hosts: hostsPage, settings: settingsPage })[root.page]
+  }
+  AddProfile {
+    id: addition
+    z: 3
+    app: root
+    anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
   }
   Component { id: buttonsPage; ButtonsPage { app: root } }
   Component { id: pointerPage; PointerPage { app: root } }

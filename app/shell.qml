@@ -20,12 +20,14 @@ ShellRoot {
       path: Qt.resolvedUrl("ui/mouse.svg")
       blockLoading: true
     }
+    OpenApps { id: openApps }
     Main {
       id: main
       anchors.fill: parent
       service: Service {}
       theme: ThemeFile {}
       drawing: file.text()
+      applications: openApps.list
     }
   }
 }

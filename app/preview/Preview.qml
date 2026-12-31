@@ -25,5 +25,6 @@ Window {
     focus: true
     service: FakeService { objectName: "service" }
     theme: Theme { objectName: "theme" }
+    applications: [{ app: "org.telegram.desktop", name: "Telegram" }, { app: "chromium", name: "Chromium" }, { app: "com.mitchellh.ghostty", name: "" }]
   }
 }

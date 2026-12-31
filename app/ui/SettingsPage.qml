@@ -36,8 +36,8 @@ FormPage {
         required property string modelData
         required property int index
         theme: root.theme
-        name: modelData
-        hint: (root.app.lookup(root.app.config, ["profiles", modelData, "apps"]) || []).join(", ")
+        name: root.app.profileName(modelData)
+        hint: root.app.classes(modelData).join(", ")
         last: index === root.app.profiles.length - 1
         PushButton {
           // Asks once more, because a removed profile does not come back.
@@ -74,7 +74,7 @@ FormPage {
       name: "Profilo in uso adesso"
       hint: "Cambia da solo con la finestra attiva"
       last: true
-      Label { theme: root.theme; strong: true; text: root.app.status && root.app.status.profile ? root.app.status.profile : "Tutte" }
+      Label { theme: root.theme; strong: true; text: root.app.status && root.app.status.profile ? root.app.profileName(root.app.status.profile) : "Tutte" }
     }
   }
 }

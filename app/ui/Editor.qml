@@ -17,7 +17,17 @@ Item {
   readonly property bool overridden: app.profile !== ""
     && app.own(wheel ? ["thumbwheel"] : ["buttons", control]) !== undefined
 
+  // Asks before the gestures are lost.
+  property bool leaving: false
+  readonly property string keptKey: app.profile + "/" + control
+  // What would be lost, in words.
+  readonly property var losses: gestures ? Actions.DIRECTIONS
+    .filter(entry => entry.key !== "click" && (value[entry.key] || "none") !== "none")
+    .map(entry => entry.name + ": " + Actions.name(value[entry.key])) : []
+
   onControlChanged: { direction = "click"; pending = null }
+  onKeptKeyChanged: leaving = false
+  onGesturesChanged: leaving = false
   onDirectionChanged: pending = null
 
   function choose(action) {
@@ -26,10 +36,13 @@ Item {
     else app.change(["buttons", control], action)
   }
   function useGestures(on) {
-    if (on === gestures) return
+    if (on === gestures) { leaving = false; return }
+    if (!on && losses.length > 0 && !leaving) { leaving = true; return }
     pending = null
+    if (!on) app.kept = Object.assign({}, app.kept, { [keptKey]: value })
     // The click keeps the action the button had, unless the mouse handles it.
-    app.change(["buttons", control], on ? { click: value === "default" ? "none" : value } : value.click || "default")
+    app.change(["buttons", control], on
+      ? Object.assign({}, app.kept[keptKey], { click: value === "default" ? "none" : value }) : value.click || "default")
   }
   function chooseWheel(choice) {
     const entry = Actions.THUMBWHEEL.find(entry => entry.value === choice)
@@ -58,14 +71,19 @@ Item {
   }
   Flickable {
     id: list
-    anchors { top: root.wheel ? title.bottom : mode.bottom; topMargin: 14; bottom: footer.top; bottomMargin: 10 }
-    width: parent.width
+    visible: !root.leaving
+    // Wider than the lines by the focus frame around them.
+    x: -5
+    anchors { top: root.wheel ? title.bottom : mode.bottom; topMargin: 9; bottom: footer.top; bottomMargin: 5 }
+    width: parent.width + 5
     clip: true
-    contentHeight: column.height
+    contentHeight: column.height + 10
     boundsBehavior: Flickable.StopAtBounds
     Column {
       id: column
-      width: list.width - 8
+      x: 5
+      y: 5
+      width: list.width - 13
       spacing: 0
 
       Grid {
@@ -153,7 +171,8 @@ Item {
           theme: root.theme
           width: column.width
           name: Actions.name(modelData, modelData === "default" ? root.control : "")
-            + (modelData === "default" ? " (predefinita)" : "")
+            // The thumb has no name of its own for what the mouse does.
+            + (modelData === "default" && Actions.DEFAULTS[root.control] !== Actions.NAMES.default ? " (predefinita)" : "")
           checked: root.current === modelData
           onClicked: root.choose(modelData)
         }
@@ -192,13 +211,48 @@ Item {
   }
   Rectangle {
     // Where the list is, when it does not fit.
-    visible: list.contentHeight > list.height
+    visible: list.visible && list.contentHeight > list.height
     x: root.width - 3
     y: list.y + list.visibleArea.yPosition * list.height
     width: 3
     height: list.visibleArea.heightRatio * list.height
     radius: 2
     color: root.theme.line
+  }
+  Column {
+    visible: root.leaving
+    anchors { top: mode.bottom; topMargin: 20 }
+    width: parent.width
+    spacing: 12
+    Label {
+      theme: root.theme
+      width: parent.width
+      text: "Vuoi togliere i gesti?"
+      strong: true
+      font.pixelSize: 16
+      wrapMode: Text.Wrap
+    }
+    Label {
+      theme: root.theme
+      width: parent.width
+      wrapMode: Text.Wrap
+      elide: Text.ElideNone
+      text: "Resta solo il clic: " + Actions.name(root.gestures ? root.value.click || "default" : "default", root.control) + ".\nSi perdono:\n"
+        + root.losses.map(line => "· " + line).join("\n")
+    }
+    PushButton {
+      theme: root.theme
+      width: parent.width
+      primary: true
+      name: "Tieni i gesti"
+      onClicked: root.leaving = false
+    }
+    PushButton {
+      theme: root.theme
+      width: parent.width
+      name: "Togli i gesti"
+      onClicked: root.useGestures(false)
+    }
   }
   Item {
     id: footer
