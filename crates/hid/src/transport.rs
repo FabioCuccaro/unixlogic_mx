@@ -1,5 +1,4 @@
 use std::{
-    error::Error,
     fs::{File, OpenOptions},
     future,
     io::{self, Read, Write},
@@ -10,9 +9,7 @@ use async_channel::{Receiver, Sender};
 use async_io::Async;
 use hidpp::{async_trait, channel::RawHidChannel};
 
-use crate::{HidId, MouseNode};
-
-type BoxError = Box<dyn Error + Sync + Send>;
+use crate::{BoxError, HidId, MouseNode};
 
 /// A hidraw node opened for HID++ traffic.
 pub struct HidrawChannel {
@@ -79,7 +76,7 @@ impl RawHidChannel for HidrawChannel {
     /// Over Bluetooth the 3S declares only the long report, under usage page
     /// `0xFF43`. The crate's descriptor check knows only `0xFF00` and would
     /// reject the mouse, so the answer is given here. It holds because
-    /// `find_mouse` accepts this one product.
+    /// `find_mouse` accepts only models checked over Bluetooth.
     fn supports_short_long_hidpp(&self) -> Option<(bool, bool)> {
         Some((false, true))
     }

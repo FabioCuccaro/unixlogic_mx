@@ -1,0 +1,8 @@
+# Access for the user at the seat; no group and no root service needed.
+# Must sort before 73-seat-late.rules, which applies "uaccess".
+
+# Logitech MX Master 3S over Bluetooth.
+SUBSYSTEM=="hidraw", KERNELS=="0005:046D:B034.*", TAG+="uaccess"
+
+# Virtual keyboard for the actions.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

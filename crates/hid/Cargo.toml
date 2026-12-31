@@ -1,6 +1,6 @@
 [package]
 name = "unixlogic-hid"
-description = "Finds an MX Master 3S and carries HID++ reports over hidraw"
+description = "Finds a supported mouse and talks HID++ to it over hidraw"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,4 +9,6 @@ publish.workspace = true
 [dependencies]
 async-channel.workspace = true
 async-io.workspace = true
+futures.workspace = true
 openlogi-hidpp.workspace = true
+unixlogic-core.workspace = true

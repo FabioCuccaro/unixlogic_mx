@@ -20,18 +20,18 @@ Un messaggio lungo è di 20 byte: `0x11`, indice dispositivo, indice funzione, `
 | Codice | Funzione | Lettura | Scrittura | Verifica |
 | --- | --- | --- | --- | --- |
 | `0x1004` | Batteria | comando 1: percentuale nel byte 0, livello nel byte 1, stato nel byte 2, alimentazione esterna nel byte 3; evento 0 con gli stessi byte | – | lettura ed evento |
-| `0x1B04` | Pulsanti | comando 0: quanti; comando 1: descrizione; comando 2: stato della cattura | comando 3: cattura | lettura e cattura del pollice |
-| `0x2201` | DPI | comando 2, parametro sensore 0; valore nei byte 1-2 | comando 3: sensore, DPI in 2 byte | lettura |
-| `0x2110` | SmartShift | comando 0: modalità, soglia, soglia predefinita | comando 1 | lettura |
-| `0x2121` | Rotella | comando 1; bit `0x04` = invertita | comando 2 | lettura |
-| `0x2150` | Rotella del pollice | comando 1; byte 0 = cattura, byte 1 bit 0 = invertita | comando 2 | lettura |
+| `0x1B04` | Pulsanti | comando 0: quanti; comando 1: descrizione; comando 2: stato della cattura | comando 3: cattura | lettura; cattura di pollice, avanti e indietro |
+| `0x2201` | DPI | comando 2, parametro sensore 0; valore nei byte 1-2 | comando 3: sensore, DPI in 2 byte | lettura e scrittura |
+| `0x2110` | SmartShift | comando 0: modalità, soglia, soglia predefinita | comando 1: modalità, soglia | lettura e scrittura |
+| `0x2121` | Rotella | comando 1; bit `0x04` = invertita | comando 2 | lettura e scrittura |
+| `0x2150` | Rotella del pollice | comando 1; byte 0 = cattura, byte 1 bit 0 = invertita | comando 2; evento 0: rotazione nei byte 0-1, con segno | lettura, scrittura ed evento |
 | `0x1814` | Cambio computer | comando 0: numero e computer attuale (da 0) | comando 1, senza risposta | lettura |
 | `0x1815` | Nomi dei computer | comandi 1 e 3 | – | presente, non letta |
 | `0x1D4B` | Stato della connessione | evento alla riconnessione | – | presente, evento mai ricevuto |
 
 Stato batteria: 0 in scarica, 1 in carica e 3 carica completa, confermati. 2 in carica quasi piena: mai visto, nemmeno in una carica dal 50% al 100%. Il livello (byte 1) vale `Full` già dal 55%.
 DPI: da 200 a 8000 a passi di 50.
-Modalità SmartShift: 1 rotella libera, 2 a scatti. Il 3S ha `0x2110`, confermato; altri modelli MX usano `0x2111`.
+Modalità SmartShift: 1 rotella libera, 2 a scatti. Nella scrittura va sempre indicata la modalità: il mouse ripete il valore ricevuto e `openlogi-hidpp` rifiuta lo 0 ("non cambiare"). Il 3S ha `0x2110`, confermato; altri modelli MX usano `0x2111`.
 
 ## Pulsanti del 3S
 
@@ -62,4 +62,4 @@ Eventi:
 - comando 0: elenco fino a 4 codici dei pulsanti premuti **in questo momento**. Pressione e rilascio si ricavano dal confronto con l'elenco precedente.
 - comando 1: spostamento `dx`, `dy`, due interi con segno da 16 bit (big endian). Mentre arrivano questi eventi il puntatore sta fermo. Destra e basso sono positivi. Il primo dopo una pressione può essere un salto anomalo: vedi [PROVE.md](PROVE.md).
 
-La cattura è rimasta attiva dopo 11 minuti di inattività senza cavo e circa 3 ore e mezza in carica, mentre spegnendo il mouse si perde. `0x33` e `0x22` sono confermati sul pollice; `0x03` non è provato.
+La cattura è rimasta attiva dopo 11 minuti di inattività senza cavo e circa 3 ore e mezza in carica, mentre spegnendo il mouse si perde. `0x33` e `0x22` sono confermati sul pollice; `0x03` su avanti e indietro (inviato come `0x23`, che esclude i movimenti).

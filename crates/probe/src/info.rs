@@ -7,7 +7,9 @@ use hidpp::feature::{
     unified_battery::UnifiedBatteryFeature,
 };
 
-use crate::{BoxError, names, session::Session};
+use unixlogic_hid::{BoxError, Session};
+
+use crate::names;
 
 const BATTERY: u16 = 0x1004;
 

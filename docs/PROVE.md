@@ -70,3 +70,35 @@ cargo run -p unixlogic-probe -- capture   # cattura il pollice fino a Ctrl+C
 - Cattura di pulsanti diversi dal pollice e di più pulsanti insieme.
 - Effetto abituale del pollice dopo la restituzione: verificato solo lo stato letto dal mouse.
 - Chiusura forzata (`SIGKILL`): il programma non può restituire il pulsante. Spegnere e riaccendere il mouse annulla la cattura.
+
+## Fase 2 (31 dicembre 2026)
+
+Stesso ambiente della fase 1. Servizio `unixlogicd` con la configurazione di esempio, salvo dove indicato.
+
+| Prova | Esito |
+| --- | --- |
+| Avanti e indietro, premuti e tenuti premuti | Il volume sale e scende e si ferma al rilascio; 5% a scatto, il passo di Omarchy |
+| Pollice premuto e rilasciato | Apre il menu di Omarchy |
+| Pollice con movimento a destra e a sinistra | Workspace successivo e precedente, anche vuoti come con il touchpad |
+| Rotella del pollice con azioni (volume) | Funziona nei due versi; sensibilità giusta per Fabio |
+| Mouse spento con "indietro" premuto | Il volume si ferma; alla riaccensione tutto riprende da solo |
+| Configurazione errata | Messaggio con riga e azione sbagliata; le impostazioni valide restano attive |
+| DPI non disponibile (1234) | Rifiutato con l'elenco dei valori possibili |
+| Scrittura di DPI 1600, soglia SmartShift 25, rotella libera, rotelle invertite | Rilette dal mouse |
+| Arresto con SIGTERM e SIGINT | Stato del mouse identico a prima, confrontando tutte le letture |
+| Servizio systemd: avvio, arresto, `kill -9` | Riparte da solo; all'arresto il pollice è restituito |
+| Seconda copia del servizio | Rifiutata |
+
+### Osservazioni
+
+- Appena il mouse torna, il nodo hidraw può rispondere "permesso negato" per un attimo: il servizio riprova.
+- Un solo gesto per pressione: per cambiare più workspace si ripete il gesto.
+
+### Non provato
+
+- La nostra regola udev su un sistema senza Solaar: controllata solo la sintassi.
+- Avvio automatico all'accesso.
+- Sospensione del computer con il servizio attivo.
+- Effetto percepito di rotella libera, soglia SmartShift e inversione: verificati solo i valori letti dal mouse.
+- Azioni mute, multimedia, `key:`, `command:` e `workspace:N`; gesti in alto e in basso; pulsanti rotellina e superiore.
+- Ripristino dopo `kill -9` di DPI e rotelle: i valori originali vanno persi con il processo.

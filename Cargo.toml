@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/hid", "crates/probe"]
+members = ["crates/cli", "crates/core", "crates/daemon", "crates/hid", "crates/probe"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,7 +12,12 @@ publish = false
 async-channel = "2"
 async-io = "2"
 ctrlc = { version = "3", features = ["termination"] }
+evdev = "0.13"
 futures = "0.3"
 # Pre-1.0 and moving fast: pinned so a release never changes behaviour under us.
 openlogi-hidpp = "=0.9.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+unixlogic-core = { path = "crates/core" }
 unixlogic-hid = { path = "crates/hid" }

@@ -20,12 +20,10 @@ use hidpp::feature::{
     wireless_device_status::{WirelessDeviceStatusEvent, WirelessDeviceStatusFeature},
 };
 
-use crate::{
-    BoxError,
-    buttons::{Change, HeldButtons},
-    names,
-    session::Session,
-};
+use unixlogic_core::held::{Change, HeldButtons};
+use unixlogic_hid::{BoxError, Session};
+
+use crate::names;
 
 const THUMB: ControlId = ControlId(0x00C3);
 const BATTERY: u16 = 0x1004;

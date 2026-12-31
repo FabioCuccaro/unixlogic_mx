@@ -12,4 +12,5 @@ async-io.workspace = true
 ctrlc.workspace = true
 futures.workspace = true
 openlogi-hidpp.workspace = true
+unixlogic-core.workspace = true
 unixlogic-hid.workspace = true

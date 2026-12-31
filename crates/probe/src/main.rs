@@ -1,16 +1,12 @@
 //! `unixlogic-probe`: checks on a real MX Master 3S what the protocol notes say.
 
-mod buttons;
 mod capture;
 mod info;
 mod names;
-mod session;
 
-use std::{env, error::Error, process::ExitCode};
+use std::{env, process::ExitCode};
 
-use session::Session;
-
-type BoxError = Box<dyn Error + Send + Sync>;
+use unixlogic_hid::{BoxError, Session};
 
 const USAGE: &str = "\
 Uso: unixlogic-probe <comando>
