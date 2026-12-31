@@ -29,7 +29,7 @@ Un messaggio lungo è di 20 byte: `0x11`, indice dispositivo, indice funzione, `
 | `0x1815` | Nomi dei computer | comandi 1 e 3 | – | presente, non letta |
 | `0x1D4B` | Stato della connessione | evento alla riconnessione | – | presente, evento mai ricevuto |
 
-Stato batteria: 0 in scarica e 1 in carica, confermati. 2 in carica quasi piena e 3 carica completa: non provati.
+Stato batteria: 0 in scarica, 1 in carica e 3 carica completa, confermati. 2 in carica quasi piena: mai visto, nemmeno in una carica dal 50% al 100%. Il livello (byte 1) vale `Full` già dal 55%.
 DPI: da 200 a 8000 a passi di 50.
 Modalità SmartShift: 1 rotella libera, 2 a scatti. Il 3S ha `0x2110`, confermato; altri modelli MX usano `0x2111`.
 
@@ -62,4 +62,4 @@ Eventi:
 - comando 0: elenco fino a 4 codici dei pulsanti premuti **in questo momento**. Pressione e rilascio si ricavano dal confronto con l'elenco precedente.
 - comando 1: spostamento `dx`, `dy`, due interi con segno da 16 bit (big endian). Mentre arrivano questi eventi il puntatore sta fermo. Destra e basso sono positivi. Il primo dopo una pressione può essere un salto anomalo: vedi [PROVE.md](PROVE.md).
 
-La cattura è rimasta attiva dopo 11 minuti di inattività, mentre spegnendo il mouse si perde. `0x33` e `0x22` sono confermati sul pollice; `0x03` non è provato.
+La cattura è rimasta attiva dopo 11 minuti di inattività senza cavo e circa 3 ore e mezza in carica, mentre spegnendo il mouse si perde. `0x33` e `0x22` sono confermati sul pollice; `0x03` non è provato.
