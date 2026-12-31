@@ -38,7 +38,7 @@ Fuori ambito: Flow, tastiere, altre marche, macOS e Windows.
 | Parte | Scelta |
 | --- | --- |
 | Servizio e riga di comando | Rust, workspace Cargo |
-| Protocollo | `openlogi-hidpp` (0BSD), da confermare in fase 1; in alternativa un modulo nostro |
+| Protocollo | `openlogi-hidpp` (0BSD), confermato in fase 1 |
 | Configurazione | TOML in `~/.config/unixlogic/config.toml`, con `serde` e `toml` |
 | Messaggi | JSON con `serde_json`, socket in `$XDG_RUNTIME_DIR` con permessi `0600` |
 | Widget | plugin di Omarchy (versione 4 o successiva) |
@@ -60,7 +60,7 @@ Regole:
 - `core` non dipende dall'hardware, così gesti e profili si provano con test automatici.
 - Il mouse si legge a eventi: niente attese fisse in un ciclo. Gli eventi ricevuti durante una richiesta si mettono in coda.
 - Ogni azione gestisce pressione **e** rilascio, così tenendo premuto "avanti" il volume continua a salire.
-- Le impostazioni si riapplicano a ogni riconnessione, perché il mouse le dimentica quando dorme.
+- Le impostazioni si riapplicano a ogni riconnessione, perché il mouse dimentica la cattura quando si spegne.
 - Ciò che dipende da Hyprland o Omarchy sta in un solo modulo.
 
 ### Cosa riusare da omarchy-logi
@@ -79,7 +79,7 @@ Da non riprendere: ciclo degli eventi, parser JSON e TOML scritti a mano, invio 
 
 Stato: `da fare`, `in corso`, `fatta`.
 
-### Fase 1. Prova sul mouse reale (da fare)
+### Fase 1. Prova sul mouse reale (fatta)
 
 Richiede il computer di Fabio. Un programma da terminale, `unixlogic-probe`, che:
 
@@ -90,13 +90,19 @@ Richiede il computer di Fabio. Un programma da terminale, `unixlogic-probe`, che
 
 Fatta quando:
 
-- [ ] i valori in `PROTOCOLLO.md` sono confermati o corretti;
-- [ ] lo stato cambia collegando e scollegando il cavo di ricarica;
-- [ ] la cattura riprende dopo una sospensione del mouse e dopo spegnimento e riaccensione;
-- [ ] dopo Ctrl+C il pulsante torna normale;
-- [ ] è deciso se usare `openlogi-hidpp`, con il motivo scritto qui.
+- [x] i valori in `PROTOCOLLO.md` sono confermati o corretti (quelli non provati sono segnati);
+- [x] lo stato cambia collegando e scollegando il cavo di ricarica;
+- [x] la cattura riprende dopo una sospensione del mouse e dopo spegnimento e riaccensione;
+- [x] dopo Ctrl+C il pulsante torna normale;
+- [x] è deciso se usare `openlogi-hidpp`, con il motivo scritto qui.
 
-Annotare anche versione di Omarchy, di Hyprland e del kernel, e la scheda grafica.
+Risultati e versioni in [PROVE.md](PROVE.md).
+
+**Decisione: usare `openlogi-hidpp`, bloccato alla 0.9.1.** Copre le funzioni che servono, separa risposte ed eventi senza perderli e ha retto a tutte le prove. Limiti:
+
+- non riconosce da solo il 3S via Bluetooth (pagina d'uso `0xFF43`): lo dichiara il nostro trasporto in `crates/hid`;
+- lettura di hidraw, ricerca del mouse e riconnessione restano a noi;
+- è giovane e richiede Rust 1.100: si aggiorna solo ripetendo le prove. Nella fase 2 va usato solo dentro `crates/hid`, così si può sostituire (oggi lo usa anche `unixlogic-probe`).
 
 ### Fase 2. Servizio (da fare)
 
@@ -150,4 +156,4 @@ Una fase ha un solo responsabile alla volta. La fase 2 parte dopo l'esito della 
 ## Da decidere
 
 - [ ] Licenza del progetto. Consigliata: MIT.
-- [ ] Versione di Omarchy installata: il widget richiede la 4 o successiva.
+- [x] Versione di Omarchy installata: 4.6.3, adatta al widget.

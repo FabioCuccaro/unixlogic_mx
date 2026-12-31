@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["crates/hid", "crates/probe"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.dependencies]
+async-channel = "2"
+async-io = "2"
+ctrlc = { version = "3", features = ["termination"] }
+futures = "0.3"
+# Pre-1.0 and moving fast: pinned so a release never changes behaviour under us.
+openlogi-hidpp = "=0.9.1"
+unixlogic-hid = { path = "crates/hid" }
