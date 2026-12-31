@@ -188,5 +188,5 @@ Una fase ha un solo responsabile alla volta. La fase 2 parte dopo l'esito della 
 
 ## Da decidere
 
-- [ ] Licenza del progetto. Consigliata: MIT.
+- [x] Licenza del progetto: MIT (Fabio, 31 dicembre 2026).
 - [x] Versione di Omarchy installata: 4.6.3, adatta al widget.

@@ -15,7 +15,7 @@ Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](
 | Compatibilità con Omarchy 4.5 e successive (barra verticale e trasparente) | ✅ nessuna segnalazione dal controllo del catalogo |
 | Controllo di sicurezza | ✅ nessun errore; richiede la revisione di un maintainer (vedi sotto) |
 | `manifest.json` nella cartella principale | ❌ oggi è in `plugin/` |
-| File `LICENSE` nella cartella principale | ❌ licenza da decidere |
+| File `LICENSE` nella cartella principale | ✅ MIT |
 | README con installazione, uso, dipendenze e rimozione tramite `omarchy plugin` | ❌ oggi spiega la copia a mano |
 | Immagine `preview.png` nella cartella principale | ❌ |
 | Installazione semplice del servizio | ❌ oggi bisogna compilarlo |
@@ -23,7 +23,7 @@ Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](
 
 ## Da fare prima dell'invio
 
-1. **Licenza.** Il catalogo chiede un file `LICENSE`, senza imporne una. Consigliata: MIT, come OmArcade. Le dipendenze Rust di oggi hanno tutte licenze permissive. Se si riusa codice di omarchy-logi serve anche `THIRD_PARTY.md`.
+1. **Licenza (fatta).** MIT, scelta da Fabio il 31 dicembre 2026. Resta da aggiungere `"license": "MIT"` al manifest. Le dipendenze Rust di oggi hanno tutte licenze permissive. Se si riusa codice di omarchy-logi serve anche `THIRD_PARTY.md`.
 2. **Manifest.** Spostarlo da `plugin/` alla cartella principale e indicare `"barWidget": "plugin/BarWidget.qml"`. Gli altri file restano dove sono. Provato: `omarchy plugin validate` lo accetta. Oggi `omarchy plugin add` sulla repository fallisce con "missing manifest.json".
 3. **Servizio.** Il plugin da solo non parla con il mouse: servono `unixlogicd`, l'unità systemd e la regola udev. Strada consigliata: il pacchetto AUR già previsto nella fase 5.
    - Nell'unità systemd `ExecStart` punta a `~/.local/bin`: nel pacchetto deve puntare a `/usr/bin`.
