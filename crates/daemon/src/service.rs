@@ -151,9 +151,10 @@ impl Service {
             match next(&mut control, self.connected.as_mut()).await {
                 Next::Control(Control::Stop) => break,
                 Next::Control(Control::Call(call)) => {
+                    let watch = call.request == Request::Watch;
                     let response = self.answer(call.request).await;
                     // The client may be gone already.
-                    if call.reply.send(response).is_ok() && call.request == Request::Watch {
+                    if call.reply.send(response).is_ok() && watch {
                         self.watchers.push(call.reply);
                     }
                 }
@@ -329,7 +330,18 @@ impl Service {
     async fn answer(&mut self, request: Request) -> Response {
         let result = match request {
             Request::Status | Request::Watch => return Response::Status(self.status()),
+            Request::Config => {
+                return self.config_data().unwrap_or_else(|message| {
+                    eprintln!("{message}");
+                    Response::Error { message }
+                });
+            }
             Request::Reload => self.load_config(),
+            Request::Set {
+                profile,
+                path,
+                value,
+            } => self.set_entry(profile.as_deref(), &path, value.as_ref()),
             Request::SetDpi { value } => self.check_dpi(value).and_then(|()| {
                 self.edit_config(|text, profile, _| edit::set_dpi(text, profile, value))
             }),
@@ -367,6 +379,44 @@ impl Service {
         }
     }
 
+    fn set_entry(
+        &mut self,
+        profile: Option<&str>,
+        path: &[String],
+        value: Option<&toml::Value>,
+    ) -> Result<(), String> {
+        if path.iter().eq(["pointer", "dpi"])
+            && let Some(dpi) = value.and_then(toml::Value::as_integer)
+        {
+            // Out of range numbers are left to the check of the whole file.
+            u16::try_from(dpi).map_or(Ok(()), |dpi| self.check_dpi(dpi))?;
+        }
+        self.edit_config(|text, _, _| edit::set_entry(text, profile, path, value))
+    }
+
+    fn named(&self, error: impl std::fmt::Display) -> String {
+        format!("{}: {error}", self.config_path.display())
+    }
+
+    /// The text of the file, empty if there is none yet.
+    fn config_text(&self) -> Result<String, String> {
+        match fs::read_to_string(&self.config_path) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+            text => text.map_err(|error| self.named(error)),
+        }
+    }
+
+    fn config_data(&self) -> Result<Response, String> {
+        let config = self
+            .config_text()?
+            .parse()
+            .map_err(|error: toml::de::Error| self.named(error.to_string().trim_end()))?;
+        Ok(Response::Config {
+            file: self.config_path.display().to_string(),
+            config,
+        })
+    }
+
     /// Changes the file, unless the result would not be valid, and loads it.
     fn edit_config(
         &mut self,
@@ -377,14 +427,10 @@ impl Service {
             .as_ref()
             .map_or(DEFAULT_SMARTSHIFT, |connected| connected.smartshift);
         let profile = self.engine.settings().profile.clone();
-        let named = |error: String| format!("{}: {error}", self.config_path.display());
-        let text = match fs::read_to_string(&self.config_path) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
-            text => text.map_err(|error| named(error.to_string()))?,
-        };
-        let text = change(&text, profile.as_deref(), threshold).map_err(named)?;
-        Config::parse(&text, self.model()).map_err(named)?;
-        replace(&self.config_path, &text).map_err(|error| named(error.to_string()))?;
+        let text = change(&self.config_text()?, profile.as_deref(), threshold)
+            .map_err(|error| self.named(error))?;
+        Config::parse(&text, self.model()).map_err(|error| self.named(error))?;
+        replace(&self.config_path, &text).map_err(|error| self.named(error))?;
         self.load_config()
     }
 

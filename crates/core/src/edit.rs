@@ -55,6 +55,56 @@ pub fn set_wheel(
     Ok(document.to_string())
 }
 
+/// Sets one entry of the base settings or of a profile, or removes it. An
+/// empty path stands for the whole profile, which can only be removed.
+pub fn set_entry(
+    text: &str,
+    profile: Option<&str>,
+    path: &[String],
+    value: Option<&toml::Value>,
+) -> Result<String, String> {
+    let mut document = parse(text)?;
+    let mut keys: Vec<&str> = profile.map_or(Vec::new(), |name| vec!["profiles", name]);
+    keys.extend(path.iter().map(String::as_str));
+    let Some((last, parents)) = keys.split_last() else {
+        return Err("manca la voce da cambiare".into());
+    };
+    if path.is_empty() && value.is_some() {
+        return Err("un profilo si può solo rimuovere per intero".into());
+    }
+
+    let mut table: &mut dyn TableLike = document.as_table_mut();
+    for key in parents {
+        if value.is_none() && !table.contains_key(key) {
+            // Nothing to remove.
+            return Ok(text.to_owned());
+        }
+        table = table
+            .entry(key)
+            .or_insert_with(|| {
+                let mut table = toml_edit::Table::new();
+                // No header of its own while it only holds other tables.
+                table.set_implicit(true);
+                Item::Table(table)
+            })
+            .as_table_like_mut()
+            .ok_or_else(|| format!("\"{key}\" non è una sezione"))?;
+    }
+    match value {
+        None => {
+            table.remove(last);
+        }
+        Some(value) => {
+            let value = value
+                .to_string()
+                .parse()
+                .map_err(|error: toml_edit::TomlError| error.to_string())?;
+            put(table, last, value);
+        }
+    }
+    Ok(document.to_string())
+}
+
 fn parse(text: &str) -> Result<DocumentMut, String> {
     text.parse()
         .map_err(|error: toml_edit::TomlError| error.to_string().trim_end().to_owned())
@@ -90,6 +140,11 @@ fn set(
     }
     .ok_or_else(|| format!("[{section}] non è una sezione"))?;
 
+    put(table, key, value);
+    Ok(())
+}
+
+fn put(table: &mut dyn TableLike, key: &str, value: Value) {
     if let Some(old) = table.get_mut(key).and_then(Item::as_value_mut) {
         // Keeps a comment on the same line.
         let decor = old.decor().clone();
@@ -98,7 +153,6 @@ fn set(
     } else {
         table.insert(key, Item::Value(value));
     }
-    Ok(())
 }
 
 #[cfg(test)]
@@ -146,6 +200,48 @@ mod tests {
         let changed = set_wheel(text, Some("web"), Wheel::Free, 10).unwrap();
         let config = Config::parse(&changed, &MX_MASTER_3S).unwrap();
         assert!(config.wheel.mode.is_some() && config.profiles["web"].wheel.mode.is_none());
+    }
+
+    fn entry(text: &str, profile: Option<&str>, path: &str, value: Option<&str>) -> String {
+        let path: Vec<String> = path.split_terminator('.').map(String::from).collect();
+        let value = value.map(|text| text.parse().unwrap());
+        let text = set_entry(text, profile, &path, value.as_ref()).unwrap();
+        Config::parse(&text, &MX_MASTER_3S).unwrap();
+        text
+    }
+
+    #[test]
+    fn sets_and_removes_any_entry() {
+        let text = "[buttons]\nback = \"mute\" # quiet\nthumb = { click = \"menu\" }\n";
+        let changed = entry(text, None, "buttons.back", Some("\"menu\""));
+        assert_eq!(changed, text.replace("\"mute\"", "\"menu\""));
+        let changed = entry(&changed, None, "buttons.thumb", Some("\"none\""));
+        assert!(changed.contains("thumb = \"none\""), "{changed}");
+        let changed = entry(&changed, None, "buttons.thumb", None);
+        assert!(!changed.contains("thumb") && changed.contains("# quiet"));
+        assert_eq!(entry(text, None, "wheel.invert", None), text);
+    }
+
+    #[test]
+    fn creates_fills_and_removes_a_profile() {
+        let gestures = "{ click = \"menu\", left = \"key:CTRL+C\" }";
+        let text = entry("", Some("web"), "apps", Some("[\"brave-browser\"]"));
+        let text = entry(&text, Some("web"), "buttons.thumb", Some(gestures));
+        assert!(
+            text.contains("[profiles.web]") && !text.contains("[profiles]"),
+            "{text}"
+        );
+        let config = Config::parse(&text, &MX_MASTER_3S).unwrap();
+        assert_eq!(config.profiles["web"].buttons.len(), 1);
+        let text = entry(&text, Some("web"), "", None);
+        assert!(!text.contains("web"), "{text}");
+    }
+
+    #[test]
+    fn a_whole_profile_is_never_replaced() {
+        let value = "{}".parse().unwrap();
+        assert!(set_entry("", Some("web"), &[], Some(&value)).is_err());
+        assert!(set_entry("", None, &[], None).is_err());
     }
 
     #[test]
