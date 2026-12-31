@@ -1,0 +1,15 @@
+[Unit]
+Description=UnixLogic MX, Logitech MX mouse manager
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/unixlogicd
+Restart=on-failure
+RestartSec=2
+# Programs started by a button must outlive the service.
+KillMode=process
+TimeoutStopSec=20
+
+[Install]
+WantedBy=graphical-session.target

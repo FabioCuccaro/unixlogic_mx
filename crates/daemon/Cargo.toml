@@ -1,0 +1,17 @@
+[package]
+name = "unixlogicd"
+description = "UnixLogic MX user service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-channel.workspace = true
+async-io.workspace = true
+ctrlc.workspace = true
+evdev.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+unixlogic-core.workspace = true
+unixlogic-hid.workspace = true

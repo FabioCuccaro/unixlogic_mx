@@ -1,0 +1,11 @@
+[package]
+name = "unixlogicctl"
+description = "Command line for the UnixLogic MX service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+unixlogic-core.workspace = true

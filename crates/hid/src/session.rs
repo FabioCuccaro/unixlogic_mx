@@ -1,14 +1,12 @@
 use std::sync::Arc;
 
+use crate::{BoxError, HidrawChannel, MouseNode};
 use async_channel::Receiver;
 use hidpp::{
     channel::HidppChannel,
     device::Device,
     feature::{CreatableFeature, FeatureType},
 };
-use unixlogic_hid::{BLUETOOTH_DEVICE_INDEX, HidrawChannel, MouseNode};
-
-use crate::BoxError;
 
 /// One entry of the mouse's feature table.
 pub struct FeatureEntry {
@@ -32,7 +30,7 @@ impl Session {
         let (raw, lost) = HidrawChannel::open(node)
             .map_err(|error| format!("{}: {error}", node.dev_path.display()))?;
         let channel = Arc::new(HidppChannel::from_raw_channel(raw).await?);
-        let mut device = Device::new(Arc::clone(&channel), BLUETOOTH_DEVICE_INDEX).await?;
+        let mut device = Device::new(Arc::clone(&channel), node.device_index).await?;
         let table = device
             .enumerate_features()
             .await?
