@@ -1,0 +1,234 @@
+import QtQuick
+import "Actions.js" as Actions
+
+// Chooses what the selected control does.
+Item {
+  id: root
+  required property var app
+  readonly property var theme: app.theme
+  readonly property string control: app.selected
+  readonly property bool wheel: control === "thumbwheel"
+  readonly property var value: wheel ? null : app.button(control)
+  readonly property bool gestures: value !== null && typeof value === "object"
+  property string direction: "click"
+  // An action that waits for its value to be typed.
+  property var pending: null
+  readonly property string current: gestures ? value[direction] || "none" : value || "default"
+  readonly property bool overridden: app.profile !== ""
+    && app.own(wheel ? ["thumbwheel"] : ["buttons", control]) !== undefined
+
+  onControlChanged: { direction = "click"; pending = null }
+  onDirectionChanged: pending = null
+
+  function choose(action) {
+    pending = null
+    if (gestures) app.change(["buttons", control], Object.assign({}, value, { [direction]: action }))
+    else app.change(["buttons", control], action)
+  }
+  function useGestures(on) {
+    if (on === gestures) return
+    pending = null
+    // The click keeps the action the button had, unless the mouse handles it.
+    app.change(["buttons", control], on ? { click: value === "default" ? "none" : value } : value.click || "default")
+  }
+  function chooseWheel(choice) {
+    const entry = Actions.THUMBWHEEL.find(entry => entry.value === choice)
+    app.changeAll([{ path: ["thumbwheel", "left"], value: entry.left }, { path: ["thumbwheel", "right"], value: entry.right }])
+  }
+
+  Label {
+    id: title
+    theme: root.theme
+    width: parent.width
+    text: Actions.CONTROLS.find(entry => entry.key === root.control).name
+    font.pixelSize: 20
+    strong: true
+  }
+  Segments {
+    id: mode
+    visible: !root.wheel
+    anchors { top: title.bottom; topMargin: 14 }
+    width: parent.width
+    theme: root.theme
+    stretch: true
+    name: "Tipo"
+    options: [{ value: false, name: "Azione" }, { value: true, name: "Gesti" }]
+    value: root.gestures
+    onPicked: value => root.useGestures(value)
+  }
+  Flickable {
+    id: list
+    anchors { top: root.wheel ? title.bottom : mode.bottom; topMargin: 14; bottom: footer.top; bottomMargin: 10 }
+    width: parent.width
+    clip: true
+    contentHeight: column.height
+    boundsBehavior: Flickable.StopAtBounds
+    Column {
+      id: column
+      width: list.width - 8
+      spacing: 0
+
+      Grid {
+        id: cross
+        visible: root.gestures
+        width: parent.width
+        columns: 3
+        spacing: 8
+        padding: 2
+        Repeater {
+          model: ["", "up", "", "left", "click", "right", "", "down", ""]
+          Item {
+            id: cell
+            required property string modelData
+            width: (cross.width - 20) / 3
+            height: 66
+            Control {
+              visible: cell.modelData !== ""
+              anchors.fill: parent
+              theme: root.theme
+              checked: root.direction === cell.modelData
+              readonly property string action: root.gestures ? root.value[cell.modelData] || "none" : "none"
+              name: visible ? Actions.DIRECTIONS.find(entry => entry.key === cell.modelData).name + ": " + Actions.name(action) : ""
+              onClicked: root.direction = cell.modelData
+              Raised {
+                anchors.fill: parent
+                theme: root.theme
+                radius: 7
+                depth: 3
+                upper: root.theme.buttonTop
+                lower: root.theme.buttonBottom
+                outline: parent.checked ? root.theme.accent : "transparent"
+              }
+              Icon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 6
+                name: cell.modelData
+                color: root.theme.accent
+              }
+              Label {
+                anchors { left: parent.left; right: parent.right; margins: 4 }
+                y: 27
+                height: 34
+                theme: root.theme
+                text: Actions.name(parent.action)
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                lineHeight: 0.9
+                font.pixelSize: 12
+              }
+            }
+          }
+        }
+      }
+      Label {
+        visible: root.gestures
+        theme: root.theme
+        width: parent.width
+        topPadding: 14
+        bottomPadding: 4
+        text: root.direction === "click" ? "Clic, senza muovere il mouse"
+          : "Tieni premuto e muovi: " + Actions.DIRECTIONS.find(entry => entry.key === root.direction).name.toLowerCase()
+        color: root.theme.quiet
+        font.pixelSize: 13
+      }
+
+      Repeater {
+        model: root.wheel ? Actions.THUMBWHEEL : []
+        Choice {
+          required property var modelData
+          theme: root.theme
+          width: column.width
+          name: modelData.name
+          checked: Actions.thumbwheel(root.app.effective(["thumbwheel"])) === modelData.value
+          onClicked: root.chooseWheel(modelData.value)
+        }
+      }
+      Repeater {
+        // Only a whole button can be left to the mouse, not one gesture.
+        model: root.wheel ? [] : Actions.LIST.filter(action => !root.gestures || action !== "default")
+        Choice {
+          required property string modelData
+          theme: root.theme
+          width: column.width
+          name: Actions.name(modelData, modelData === "default" ? root.control : "")
+            + (modelData === "default" ? " (predefinita)" : "")
+          checked: root.current === modelData
+          onClicked: root.choose(modelData)
+        }
+      }
+      Repeater {
+        model: root.wheel ? [] : Actions.WITH_VALUE
+        Column {
+          id: typed
+          required property var modelData
+          readonly property bool active: Actions.kind(root.current) === modelData.kind
+          readonly property bool open: root.pending === modelData
+          width: column.width
+          Choice {
+            theme: root.theme
+            width: parent.width
+            name: typed.modelData.name + (typed.active ? ": " + Actions.argument(root.current) : "")
+            checked: typed.active
+            onClicked: {
+              root.pending = typed.modelData
+              value.text = typed.active ? Actions.argument(root.current) : ""
+              value.focusInput()
+            }
+          }
+          Field {
+            id: value
+            visible: typed.open
+            theme: root.theme
+            width: parent.width
+            name: typed.modelData.name
+            hint: typed.modelData.hint
+            onAccepted: text => root.choose(typed.modelData.kind + ":" + text)
+          }
+        }
+      }
+    }
+  }
+  Rectangle {
+    // Where the list is, when it does not fit.
+    visible: list.contentHeight > list.height
+    x: root.width - 3
+    y: list.y + list.visibleArea.yPosition * list.height
+    width: 3
+    height: list.visibleArea.heightRatio * list.height
+    radius: 2
+    color: root.theme.line
+  }
+  Item {
+    id: footer
+    anchors.bottom: parent.bottom
+    width: parent.width
+    height: 40
+    Label {
+      anchors { left: parent.left; right: inherit.visible ? inherit.left : undo.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+      visible: !inherit.visible
+      theme: root.theme
+      text: "Vale subito"
+      color: root.theme.quiet
+      font.pixelSize: 12
+    }
+    PushButton {
+      id: inherit
+      visible: root.overridden
+      theme: root.theme
+      implicitHeight: 40
+      name: "Come in Tutte"
+      onClicked: root.app.change(root.wheel ? ["thumbwheel"] : ["buttons", root.control], undefined)
+    }
+    PushButton {
+      id: undo
+      anchors.right: parent.right
+      theme: root.theme
+      implicitHeight: 40
+      enabled: root.app.history.length > 0
+      name: "Annulla"
+      onClicked: root.app.undo()
+    }
+  }
+}
