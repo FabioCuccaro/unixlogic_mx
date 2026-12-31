@@ -29,7 +29,6 @@ distance = 200
 # right = "next-track"
 
 # Un profilo cambia solo le voci che elenca, per le applicazioni indicate.
-# Il cambio automatico arriva con la fase 3.
 # [profiles.browser]
 # apps = ["brave-browser"]
 # buttons.back = "default"

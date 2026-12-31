@@ -51,5 +51,6 @@
   "action.menu": "Omarchy menu",
   "action.menu-page": "Menu: %1",
   "action.command": "Command: %1",
-  "action.pair": "%1 / %2"
+  "action.pair": "%1 / %2",
+  "about": "about %1%"
 }

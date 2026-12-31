@@ -16,7 +16,7 @@ use futures::{
 };
 use unixlogic_core::{
     action::Action,
-    battery::LowBattery,
+    battery::Alerts,
     config::{ButtonConfig, Config, Settings},
     edit,
     engine::{Engine, Step},
@@ -77,7 +77,7 @@ struct Service {
     keyboard: Keyboard,
     originals: Originals,
     connected: Option<Connected>,
-    low_battery: LowBattery,
+    alerts: Alerts,
     /// Class of the focused window.
     app: String,
     watchers: Vec<mpsc::Sender<Response>>,
@@ -103,7 +103,7 @@ pub fn run() -> Result<(), BoxError> {
         keyboard,
         originals: Originals::default(),
         connected: None,
-        low_battery: LowBattery::default(),
+        alerts: Alerts::default(),
         app: String::new(),
         watchers: Vec::new(),
         published: Status::default(),
@@ -259,8 +259,8 @@ impl Service {
     }
 
     fn check_battery(&mut self, battery: Battery) {
-        if self.low_battery.update(battery)
-            && let Err(error) = desktop::warn_low_battery(battery.percent)
+        if let Some(alert) = self.alerts.update(battery)
+            && let Err(error) = desktop::notify_battery(alert, battery.percent)
         {
             eprintln!("Avviso non inviato: {error}");
         }

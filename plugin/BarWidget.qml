@@ -38,6 +38,9 @@ BarWidget {
     : condition === "error" ? Commons.Color.urgent
     : root.bar ? root.bar.barForeground : Commons.Color.foreground
 
+  // Lets `omarchy-shell shell toggle` open the panel, from a hotkey or a button.
+  readonly property bool opened: popupOpen
+  function open() { popupOpen = true }
   function close() { popupOpen = false }
 
   function send(request) {

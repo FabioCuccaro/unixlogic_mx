@@ -12,9 +12,14 @@ Column {
   readonly property var mouse: widget.mouse
   readonly property var status: widget.status
   readonly property color foreground: Commons.Color.popups.text
-  readonly property color quiet: Util.alpha(foreground, 0.7)
+  // The order of the drawing, top to bottom.
+  readonly property var order: ["middle", "top", "thumbwheel", "forward", "back", "thumb"]
+  readonly property var controls: status
+    ? status.controls.slice().sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : []
 
   spacing: Style.space(12)
+
+  Relief { id: relief }
 
   component Label: Text {
     textFormat: Text.PlainText
@@ -36,7 +41,7 @@ Column {
       id: nameLabel
       anchors.left: parent.left
       text: parent.label
-      color: parent.strong ? root.foreground : root.quiet
+      color: parent.strong ? root.foreground : relief.quiet
     }
     Label {
       id: valueLabel
@@ -53,8 +58,8 @@ Column {
 
     MouseDrawing {
       id: drawing
-      width: Style.space(104)
-      height: Style.space(150)
+      width: Style.space(135)
+      height: Style.space(180)
       opacity: root.mouse ? 1 : 0.45
     }
 
@@ -69,12 +74,22 @@ Column {
         font.pixelSize: Style.font.subtitle
         font.bold: true
       }
-      Label {
+      Row {
         visible: root.widget.battery !== null
-        text: visible ? root.strings.t("percent").arg(root.widget.battery.percent) : ""
-        color: root.widget.condition === "battery" ? root.foreground : root.widget.tone
-        font.pixelSize: Style.font.subtitle * 2.2
-        font.bold: true
+        spacing: Style.space(3)
+        topPadding: Style.space(4)
+        bottomPadding: Style.space(4)
+        Repeater {
+          model: 4
+          Rectangle {
+            required property int index
+            readonly property bool lit: root.widget.battery !== null && root.widget.battery.percent > index * 25
+            width: Style.space(16)
+            height: Style.space(24)
+            radius: Style.space(2)
+            color: !lit ? relief.line : root.widget.condition === "battery" ? root.foreground : root.widget.tone
+          }
+        }
       }
       Label {
         visible: root.widget.battery !== null
@@ -82,13 +97,22 @@ Column {
         readonly property string mark: root.widget.charging || root.widget.full ? "󱐋 " : root.widget.low ? "󰀦 " : ""
         text: visible ? mark + root.strings.t("state." + (root.widget.low ? "low" : root.widget.battery.state)) : ""
         color: root.widget.condition === "battery" ? root.foreground : root.widget.tone
+        font.pixelSize: Style.font.subtitle
+        font.bold: true
+      }
+      Label {
+        width: parent.width
+        visible: root.widget.battery !== null
+        text: visible ? root.strings.t("about").arg(root.widget.battery.percent) : ""
+        color: relief.quiet
+        font.pixelSize: Style.font.bodySmall
       }
       Label {
         width: parent.width
         text: !root.mouse ? root.strings.t("missing.hint")
           : root.mouse.host ? root.strings.t("connection").arg(root.mouse.host) : ""
         visible: text !== ""
-        color: root.quiet
+        color: relief.quiet
         font.pixelSize: Style.font.bodySmall
         wrapMode: Text.WordWrap
       }
@@ -110,7 +134,7 @@ Column {
     width: parent.width
     spacing: Style.space(12)
 
-    PanelSeparator { foreground: root.foreground }
+    PanelSeparator { color: relief.line }
 
     Entry {
       strong: true
@@ -139,8 +163,10 @@ Column {
       integer: true
       value: root.mouse && root.mouse.dpi ? root.mouse.dpi : 0
       fillColor: Commons.Color.accent
-      knobColor: Commons.Color.accent
-      trackColor: Util.alpha(root.foreground, 0.2)
+      knobColor: "#f2f4f8"
+      trackColor: relief.sunken
+      trackHeight: Style.space(8)
+      knobSize: Style.space(20)
       onReleased: if (range) root.widget.send({ command: "set-dpi", value: rounded })
     }
 
@@ -154,20 +180,19 @@ Column {
         anchors.verticalCenter: parent.verticalCenter
         text: root.strings.t("wheel")
       }
-      ButtonGroup {
+      ModePicker {
         id: modes
         anchors.right: parent.right
-        foreground: root.foreground
         value: root.mouse && root.mouse.wheel ? root.mouse.wheel : ""
         options: ["ratchet", "smartshift", "free"].map(mode => ({ value: mode, label: root.strings.t("wheel." + mode) }))
-        onChanged: mode => root.widget.send({ command: "set-wheel", mode: mode })
+        onPicked: mode => root.widget.send({ command: "set-wheel", mode: mode })
       }
     }
 
-    PanelSeparator { foreground: root.foreground }
+    PanelSeparator { color: relief.line }
 
     Repeater {
-      model: root.status ? root.status.controls : []
+      model: root.controls
       Entry {
         required property var modelData
         label: root.strings.t("control." + modelData.key)

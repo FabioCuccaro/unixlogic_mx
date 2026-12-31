@@ -11,7 +11,7 @@ use std::{
 };
 
 use async_channel::{Receiver, Sender};
-use unixlogic_core::action::Workspace;
+use unixlogic_core::{action::Workspace, battery::Alert};
 
 /// Pause before looking for Hyprland again after losing it.
 const RECONNECT: Duration = Duration::from_secs(2);
@@ -61,10 +61,20 @@ fn focused_class(event: &str) -> Option<&str> {
     Some(class)
 }
 
-pub fn warn_low_battery(percent: u8) -> io::Result<()> {
-    let text = format!("È al {percent}%: collega il cavo di ricarica.");
-    let title = "Batteria del mouse scarica";
-    spawn(Command::new("notify-send").args(["-a", "UnixLogic MX", "-u", "critical", title, &text]))
+pub fn notify_battery(alert: Alert, percent: u8) -> io::Result<()> {
+    let (urgency, title, text) = match alert {
+        Alert::Low => (
+            "critical",
+            "Batteria del mouse scarica",
+            format!("È circa al {percent}%: collega il cavo di ricarica."),
+        ),
+        Alert::Full => (
+            "normal",
+            "Mouse carico",
+            "Puoi scollegare il cavo di ricarica.".to_owned(),
+        ),
+    };
+    spawn(Command::new("notify-send").args(["-a", "UnixLogic MX", "-u", urgency, title, &text]))
 }
 
 pub fn focus_workspace(workspace: Workspace) -> io::Result<()> {
