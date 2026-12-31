@@ -1,6 +1,6 @@
 # Pubblicazione sul catalogo di Omarchy
 
-Cosa serve per pubblicare UnixLogic MX su [plugins.omarchy.org](https://plugins.omarchy.org/). Verificato il 31 dicembre 2026 sul commit `10aa291`. **Nulla è stato inviato:** la pubblicazione parte solo quando Fabio lo chiede.
+Cosa serve per pubblicare UnixLogic MX su [plugins.omarchy.org](https://plugins.omarchy.org/). Aggiornato il 31 dicembre 2026 con il branch `fase-5-pubblicazione`. **Nulla è stato inviato:** la pubblicazione parte solo quando Fabio lo chiede.
 
 Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](https://plugins.omarchy.org/develop.html), [SUBMISSION.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SUBMISSION.md), [SECURITY.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SECURITY.md) e l'esperienza di [OmArcade](https://github.com/FabioCuccaro/omarcade/blob/main/docs/marketplace.md), approvato il 4 dicembre 2026.
 
@@ -10,41 +10,28 @@ Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](
 | --- | --- |
 | Repository GitHub pubblica, un solo plugin | ✅ |
 | `id` unico e definitivo | ✅ `io.github.fabiocuccaro.unixlogic-mx`; dopo la pubblicazione non si cambia più |
-| Campi obbligatori del manifest | ✅; conviene aggiungere `license` |
-| Nessun link simbolico | ✅ |
-| Compatibilità con Omarchy 4.5 e successive (barra verticale e trasparente) | ✅ nessuna segnalazione dal controllo del catalogo |
+| `manifest.json` nella cartella principale, senza link simbolici | ✅ accettato da `omarchy plugin validate` |
+| File `LICENSE` | ✅ MIT |
+| README con installazione, uso, dipendenze e rimozione | ✅ in inglese |
+| Immagine `preview.png` | ✅ dal programma vero, con dati di esempio; da rifare con la finestra in inglese |
+| Compatibilità con Omarchy 4.5 e successive | ✅ nessuna segnalazione dal controllo del catalogo |
+| Finestra senza un secondo processo Quickshell | ✅ è il `panel` del plugin |
 | Controllo di sicurezza | ✅ nessun errore; richiede la revisione di un maintainer (vedi sotto) |
-| `manifest.json` nella cartella principale | ❌ oggi è in `plugin/` |
-| File `LICENSE` nella cartella principale | ✅ MIT |
-| README con installazione, uso, dipendenze e rimozione tramite `omarchy plugin` | ❌ oggi spiega la copia a mano |
-| Immagine `preview.png` nella cartella principale | ❌ |
-| Installazione semplice del servizio | ❌ oggi bisogna compilarlo |
-| Finestra dentro la shell di Omarchy | ❌ vedi sotto |
+| Pacchetto del servizio | 🟡 `packaging/aur` si costruisce; manca il tag `v0.1.0`, e non è su AUR |
+| Finestra e messaggi del servizio in inglese | ❌ solo in italiano. Il catalogo non lo impone, ma chi non sa l'italiano non può usarli |
+| Prova pulita sul computer di Fabio | ❌ |
 
 ## Da fare prima dell'invio
 
-1. **Licenza (fatta).** MIT, scelta da Fabio il 31 dicembre 2026. Resta da aggiungere `"license": "MIT"` al manifest. Le dipendenze Rust di oggi hanno tutte licenze permissive. Se si riusa codice di omarchy-logi serve anche `THIRD_PARTY.md`.
-2. **Manifest.** Spostarlo da `plugin/` alla cartella principale e indicare `"barWidget": "plugin/BarWidget.qml"`. Gli altri file restano dove sono. Provato: `omarchy plugin validate` lo accetta. Oggi `omarchy plugin add` sulla repository fallisce con "missing manifest.json".
-3. **Servizio.** Il plugin da solo non parla con il mouse: servono `unixlogicd`, l'unità systemd e la regola udev. Strada consigliata: il pacchetto AUR già previsto nella fase 5.
-   - Nell'unità systemd `ExecStart` punta a `~/.local/bin`: nel pacchetto deve puntare a `/usr/bin`.
-   - Il plugin deve spiegare cosa installare quando il servizio manca.
-   - Niente programmi compilati dentro la repository, niente script che scaricano ed eseguono codice.
-4. **Finestra.** La documentazione vieta a un plugin di avviare un secondo processo Quickshell. La finestra della PR 7 si avvia con `quickshell -p app`, quindi non può essere aperta così dal pannello. Consigliato: caricarla dal plugin come tipo `panel`, con una `FloatingWindow`. Lo fa già [LogiCenter](https://github.com/luizeof/omarchy-logicenter), presente nel catalogo. I file in `app/ui/` non dipendono da Quickshell e si possono riusare; cambia il file di avvio. Va riprovata la fluidità, perché la finestra condividerebbe il processo della barra.
-5. **README.** In inglese, come OmArcade (scelta consigliata, non un obbligo): cosa fa, modelli provati, requisiti, installazione, uso, rimozione di plugin, servizio e regola udev. Dire che il progetto non è affiliato a Logitech e che solo l'MX Master 3S via Bluetooth è stato provato.
-6. **Anteprima.** Una sola immagine `preview.png` (massimo 50 MB e 40 megapixel), presa dal programma vero, senza loghi Logitech, nomi di computer o indirizzi.
-7. **Prova pulita.** Sul computer di Fabio, dopo aver tolto la copia attuale del plugin (altrimenti risulta già installato):
-
-   ```sh
-   omarchy plugin remove io.github.fabiocuccaro.unixlogic-mx
-   omarchy plugin add https://github.com/FabioCuccaro/unixlogic_mx.git --enable
-   omarchy plugin validate ~/.config/omarchy/plugins/io.github.fabiocuccaro.unixlogic-mx
-   ```
-
-   Provare barra orizzontale, verticale e trasparente, tema chiaro e scuro, servizio assente e rimozione completa.
+1. **Tag.** Il pacchetto scarica `v0.1.0`: finché il tag non esiste su GitHub, `makepkg` fallisce. Va creato su `main` dopo l'ultima modifica della versione.
+2. **Inglese.** Tradurre `app/ui/` (circa 150 testi), le notifiche, gli errori del servizio, `unixlogicctl` e il file di esempio. Il pannello è già in due lingue.
+3. **Prova pulita.** Seguire il README su Omarchy, dopo aver tolto la copia attuale: plugin, programmi in `~/.local/bin` e unità in `~/.config/systemd/user`. Provare barra orizzontale, verticale e trasparente, tema chiaro e scuro, servizio assente, regola udev senza Solaar e rimozione completa.
+4. **Fluidità.** La finestra ora condivide il processo della barra: va giudicata di nuovo da Fabio.
+5. **AUR.** Serve un account AUR di Fabio. Si pubblicano `PKGBUILD`, `unixlogic-mx.install` e `.SRCINFO`, creato con `makepkg --printsrcinfo`. Poi il README può usare `omarchy pkg aur add unixlogic-mx`.
 
 ## Controllo di sicurezza
 
-Le regole del catalogo, eseguite in locale su `main` e sul branch della PR 7, danno `review-required`: nessun errore, una sola segnalazione, `service-management`, per i comandi `systemctl` nel README. Non blocca, ma un maintainer deve approvare a mano. `sudo` e il gestore di pacchetti nel README aggiungeranno `privilege` e `package-manager`: è normale, li hanno anche altri plugin per mouse già approvati.
+Le regole del catalogo, eseguite in locale sul branch `fase-5-pubblicazione`, danno `review-required`: nessun errore e quattro segnalazioni. Sono `service-management` (`systemctl`), `privilege` (`sudo`), `package-manager` (`pacman`, `makepkg`) e `remote-build` (il README clona questa stessa repository e la compila). Non bloccano, ma un maintainer deve approvare a mano: le hanno anche altri plugin per mouse già approvati.
 
 Lezioni da OmArcade, che ha avuto tre giri di correzioni:
 

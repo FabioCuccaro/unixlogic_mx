@@ -19,6 +19,8 @@ BarWidget {
   property var status: null
   property string failure: ""
   property bool popupOpen: false
+  // The plugin comes without the service, which is a package of its own.
+  property bool installed: true
 
   readonly property var mouse: online && status && status.mouse ? status.mouse : null
   readonly property var battery: mouse && mouse.battery ? mouse.battery : null
@@ -38,10 +40,15 @@ BarWidget {
     : condition === "error" ? Commons.Color.urgent
     : root.bar ? root.bar.barForeground : Commons.Color.foreground
 
-  // Lets `omarchy-shell shell toggle` open the panel, from a hotkey or a button.
   readonly property bool opened: popupOpen
   function open() { popupOpen = true }
   function close() { popupOpen = false }
+
+  // The settings window is the panel of this plugin: the shell loads it.
+  function openWindow(control) {
+    popupOpen = false
+    if (bar && bar.shell) bar.shell.summon(moduleName, JSON.stringify(control ? { control: control } : {}))
+  }
 
   function send(request) {
     failure = ""
@@ -86,8 +93,21 @@ BarWidget {
     connected: root.live
     parser: SplitParser { onRead: line => root.receive(line) }
     onConnectionStateChanged: {
-      if (connected) root.send({ command: "watch" })
+      if (connected) {
+        root.installed = true
+        root.send({ command: "watch" })
+      }
       else if (root.live) root.online = false
+    }
+  }
+
+  Process {
+    id: restart
+    command: ["systemctl", "--user", "restart", "unixlogicd"]
+    // 5: systemd knows no unit with this name.
+    onExited: code => {
+      root.installed = code !== 5
+      if (!root.installed) root.popupOpen = true
     }
   }
 
@@ -125,8 +145,8 @@ BarWidget {
     // The mouse comes last, like the icon of the computer's battery.
     text: {
       const parts = []
-      if (root.condition === "error") parts.push(strings.t("bar.error"))
-      else if (root.condition === "missing") parts.push(strings.t("bar.missing"))
+      if (root.condition === "error") parts.push(root.vertical ? "!" : strings.t("bar.error"))
+      else if (root.condition === "missing") parts.push(root.vertical ? "×" : strings.t("bar.missing"))
       else {
         if (root.battery) parts.push(strings.t("percent").arg(root.battery.percent))
         if (root.charging || root.full) parts.push("󱐋")
@@ -138,9 +158,8 @@ BarWidget {
     tooltipText: root.battery ? strings.t("tooltip." + root.condition).arg(root.battery.percent)
       : strings.t("tooltip." + (root.condition === "error" ? "error" : "missing"))
     onPressed: function(mouseButton) {
-      if (root.condition === "error") {
-        root.popupOpen = false
-        Quickshell.execDetached(["systemctl", "--user", "restart", "unixlogicd"])
+      if (root.condition === "error" && !root.popupOpen) {
+        restart.running = true
       } else {
         root.popupOpen = !root.popupOpen
       }

@@ -44,7 +44,7 @@ Fuori ambito: Flow, tastiere, altre marche, macOS e Windows.
 | Configurazione | TOML in `~/.config/unixlogic/config.toml`, con `serde` e `toml` |
 | Messaggi | JSON con `serde_json`, socket in `$XDG_RUNTIME_DIR` con permessi `0600` |
 | Widget | plugin di Omarchy (versione 4 o successiva) |
-| Finestra | Qt 6/QML in un processo separato, senza motore web |
+| Finestra | Qt 6/QML, caricata dalla shell di Omarchy come `panel` del plugin, senza motore web |
 
 ```text
 crates/hid/      comunicazione con il mouse
@@ -52,6 +52,7 @@ crates/core/     gesti, profili, configurazione: nessun accesso all'hardware
 crates/daemon/   unixlogicd
 crates/cli/      unixlogicctl
 app/             finestra
+manifest.json    il plugin: la repository intera
 plugin/          widget per Omarchy
 packaging/       udev, systemd, AUR
 ```
@@ -162,9 +163,18 @@ Fatta quando:
 
 Provata sul computer di Fabio: risultati e difetti da correggere in [PROVE.md](PROVE.md).
 
-### Fase 5. Distribuzione (da fare)
+### Fase 5. Distribuzione (in corso)
 
-Pacchetto AUR, plugin installabile con `omarchy plugin add`, guida all'uso e alla disinstallazione.
+Pacchetto AUR, plugin installabile con `omarchy plugin add`, guida all'uso e alla disinstallazione. Requisiti e passi in [MARKETPLACE.md](MARKETPLACE.md).
+
+Fatta quando:
+
+- [x] la repository è un plugin valido, con licenza, README e anteprima;
+- [x] la finestra si apre dal plugin, senza un secondo processo Quickshell;
+- [x] il pacchetto del servizio si costruisce;
+- [ ] installazione, uso e rimozione sono provati sul computer di Fabio seguendo il README;
+- [ ] finestra e messaggi del servizio sono anche in inglese;
+- [ ] pacchetto su AUR e plugin nel catalogo, solo su richiesta di Fabio.
 
 ### Fase 6. Ricevitore USB e altri modelli (da fare)
 

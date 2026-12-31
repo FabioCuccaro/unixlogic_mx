@@ -1,47 +1,102 @@
 # UnixLogic MX
 
-Gestione dei mouse Logitech MX per [Omarchy](https://omarchy.org) e Linux, sul modello di Logi Options+.
+Manage a Logitech MX Master 3S from [Omarchy](https://omarchy.org): what each button does, gestures, speed, wheel and battery, with a profile for each application. It works on its own, without Solaar or Logi Options+.
 
-**Stato:** servizio, profili per applicazione e pannello nella barra funzionano sull'MX Master 3S via Bluetooth. La finestra è in lavorazione.
+![The settings window and the panel in the bar](preview.png)
 
-## Uso
+- **In the bar:** battery and charging. A click opens a panel with the active profile, speed, wheel mode and what each button does.
+- **In the settings window:** an action for every button, four gestures and a click for the thumb button, wheel and thumb wheel, and profiles that follow the application in use. Changes apply at once and can be undone.
+- **Behind them:** `unixlogicd`, a small user service written in Rust. It is the only part that talks to the mouse, and it never runs as root.
 
-Serve Rust 1.100 o successivo.
+> **Status: early (0.1.0).** Tested on one mouse, an MX Master 3S over Bluetooth. USB receivers and other models are not supported yet. The panel is in English and Italian; the settings window and the messages of the service are only in Italian for now.
+
+## Requirements
+
+- Omarchy 4.5 or later
+- An MX Master 3S connected over Bluetooth
+- The `unixlogic-mx` package, which contains the service (below)
+
+Do not run Solaar, logiops or Mouse Master at the same time: they would compete for the same buttons.
+
+## Install
+
+**1. The service.** Build the package from this repository. It asks for your password to install.
+
+```sh
+cd "$(mktemp -d)"
+git clone https://github.com/FabioCuccaro/unixlogic_mx.git
+cd unixlogic_mx/packaging/aur
+makepkg -si
+```
+
+It adds two programs, a systemd user unit and a [udev rule](packaging/udev/60-unixlogic.rules) that gives the user at the computer access to this mouse and to `/dev/uinput`, for the virtual keyboard that sends volume and media keys. Apply the rule and start the service:
+
+```sh
+sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=misc
+systemctl --user enable --now unixlogicd
+```
+
+**2. The plugin.**
+
+```sh
+omarchy plugin add https://github.com/FabioCuccaro/unixlogic_mx.git --enable
+```
+
+## Use
+
+Click the mouse in the bar, then **Open settings**, or a button in the list to go straight to it. To open the window from a key binding:
+
+```sh
+omarchy-shell shell toggle io.github.fabiocuccaro.unixlogic-mx '{}'
+```
+
+Settings are kept in `~/.config/unixlogic/config.toml`, which can also be edited by hand:
+
+```sh
+unixlogicctl init      # writes a commented example, if there is no file yet
+unixlogicctl check     # checks the file
+unixlogicctl reload    # applies it
+unixlogicctl status    # mouse, battery and active profile
+```
+
+The example from `init` gives new actions to the side and thumb buttons. Without a file the mouse keeps its own behaviour.
+
+## Update
+
+```sh
+omarchy plugin update io.github.fabiocuccaro.unixlogic-mx
+```
+
+For the service, repeat step 1 with a new clone, then `systemctl --user restart unixlogicd`.
+
+## Remove
+
+```sh
+omarchy plugin remove io.github.fabiocuccaro.unixlogic-mx
+systemctl --user disable --now unixlogicd
+sudo pacman -R unixlogic-mx
+```
+
+The mouse goes back to how it was when the service stops. Your settings stay in `~/.config/unixlogic`; delete the folder if you do not want them.
+
+## Troubleshooting
+
+- **"error" in the bar:** the service is not running. Click it to start it again; `journalctl --user -u unixlogicd` says what happened.
+- **"away":** the mouse is off, out of reach or on another computer. If it is connected, run the `udevadm` command above or restart the computer.
+
+## Development
 
 ```sh
 cargo build --release
 install -Dm755 -t ~/.local/bin target/release/unixlogicd target/release/unixlogicctl
 install -Dm644 -t ~/.config/systemd/user packaging/systemd/unixlogicd.service
-unixlogicctl init                             # crea ~/.config/unixlogic/config.toml
 systemctl --user daemon-reload
-systemctl --user enable --now unixlogicd      # avvio automatico
 ```
 
-Dopo una modifica al file: `unixlogicctl reload`. Stato e batteria: `unixlogicctl status`. Le azioni disponibili sono elencate nel file stesso.
+A unit in `~/.config/systemd/user` hides the one of the package: delete it, and the programs in `~/.local/bin`, before you switch to the package.
 
-### Pannello nella barra
+The documents are in Italian: [plan](docs/PIANO.md), [mouse protocol](docs/PROTOCOLLO.md), [interface](docs/INTERFACCIA.md), [test results](docs/PROVE.md), [publishing](docs/MARKETPLACE.md), [window](app/README.md).
 
-Serve Omarchy 4 o successivo, con il servizio in funzione.
+## License
 
-```sh
-cp -rT plugin ~/.config/omarchy/plugins/io.github.fabiocuccaro.unixlogic-mx
-omarchy-shell shell reloadPlugins
-omarchy plugin enable io.github.fabiocuccaro.unixlogic-mx --section right
-```
-
-Per aggiornarlo si ripete la copia, poi `omarchy restart shell`. Per toglierlo: `omarchy plugin remove io.github.fabiocuccaro.unixlogic-mx`.
-
-### Permessi e rimozione
-
-L'utente deve poter usare il mouse e `/dev/uinput`. Se è installato Solaar è già così; altrimenti serve la regola [`packaging/udev/60-unixlogic.rules`](packaging/udev/60-unixlogic.rules) in `/etc/udev/rules.d/`. Solaar, logiops e Mouse Master non vanno tenuti aperti insieme al servizio.
-
-Per rimuoverlo: `systemctl --user disable --now unixlogicd`, poi si cancellano i file installati. Il mouse torna come prima.
-
-## Documenti
-
-- [Piano di sviluppo](docs/PIANO.md): fasi, requisiti e criteri di verifica
-- [Protocollo del mouse](docs/PROTOCOLLO.md): comandi HID++ usati e pulsanti dell'MX Master 3S
-- [Interfaccia](docs/INTERFACCIA.md): layout scelto e punti da rifinire
-- [Istruzioni per Claude Code](CLAUDE.md)
-
-Progetto indipendente, non affiliato a Logitech. Logitech, MX Master e Options+ sono marchi dei rispettivi proprietari.
+[MIT](LICENSE). An independent project, not affiliated with Logitech. Logitech, MX Master and Options+ are trademarks of their owners.

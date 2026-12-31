@@ -34,9 +34,25 @@ Column {
     property string label
     property string value
     property bool strong: false
+    // Empty for a line that only informs.
+    property string control: ""
     width: root.width
     implicitHeight: Math.max(nameLabel.implicitHeight, valueLabel.implicitHeight)
 
+    Rectangle {
+      anchors { fill: parent; margins: -Style.space(4) }
+      visible: area.containsMouse
+      radius: Style.cornerRadius
+      color: relief.line
+    }
+    MouseArea {
+      id: area
+      anchors { fill: parent; margins: -Style.space(4) }
+      enabled: parent.control !== ""
+      hoverEnabled: enabled
+      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+      onClicked: root.widget.openWindow(parent.control)
+    }
     Label {
       id: nameLabel
       anchors.left: parent.left
@@ -70,7 +86,8 @@ Column {
 
       Label {
         width: parent.width
-        text: root.mouse ? root.mouse.model : root.strings.t("missing.title")
+        text: root.mouse ? root.mouse.model
+          : root.strings.t(root.widget.online ? "missing.title" : "service.title")
         font.pixelSize: Style.font.subtitle
         font.bold: true
       }
@@ -109,7 +126,8 @@ Column {
       }
       Label {
         width: parent.width
-        text: !root.mouse ? root.strings.t("missing.hint")
+        text: !root.widget.online ? root.strings.t(root.widget.installed ? "service.stopped" : "service.absent")
+          : !root.mouse ? root.strings.t("missing.hint")
           : root.mouse.host ? root.strings.t("connection").arg(root.mouse.host) : ""
         visible: text !== ""
         color: relief.quiet
@@ -197,7 +215,30 @@ Column {
         required property var modelData
         label: root.strings.t("control." + modelData.key)
         value: root.widget.describe(modelData)
+        control: modelData.key
       }
+    }
+  }
+
+  Button {
+    visible: root.widget.online
+    width: parent.width
+    text: root.strings.t("window.open")
+    bordered: true
+    focusable: true
+    foreground: root.foreground
+    onClicked: root.widget.openWindow("")
+  }
+  Button {
+    visible: !root.widget.installed
+    width: parent.width
+    text: root.strings.t("service.guide")
+    bordered: true
+    focusable: true
+    foreground: root.foreground
+    onClicked: {
+      root.widget.close()
+      Qt.openUrlExternally("https://github.com/FabioCuccaro/unixlogic_mx#install")
     }
   }
 }

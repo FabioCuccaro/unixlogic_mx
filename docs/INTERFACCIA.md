@@ -10,7 +10,7 @@ Le immagini usano dati di esempio e il tema Tokyo Night.
 
 Serve ogni giorno. Dall'alto: disegno del mouse, batteria e carica; profilo attivo e se è automatico; velocità; modalità della rotella; riepilogo dei pulsanti; apertura della finestra.
 
-Un clic su un pulsante del riepilogo apre la finestra con quel pulsante già selezionato. Se la fase 4 non è pronta, il comando della finestra resta nascosto.
+Un clic su un pulsante del riepilogo apre la finestra con quel pulsante già selezionato. In fondo, "Apri le impostazioni" la apre senza cambiare selezione. Riaprirla da un altro workspace la porta in quello attivo.
 
 ![Stati dell'icona](interfaccia/stati.png)
 
@@ -21,7 +21,9 @@ Un clic su un pulsante del riepilogo apre la finestra con quel pulsante già sel
 | Carica completa (stato 3 del mouse) | come in carica, più una notifica |
 | Batteria scarica | colore di avviso e una notifica |
 | Scollegato | "assente" |
-| Servizio fermo | "errore"; un clic lo riavvia |
+| Servizio fermo | "errore"; un clic lo riavvia, o spiega come installarlo se manca |
+
+Sulla barra verticale, stretta, "assente" e "errore" diventano × e !.
 
 La percentuale non è precisa: accanto ci sono quattro tacche e, dove c'è spazio, la parola "circa".
 

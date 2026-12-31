@@ -1,0 +1,43 @@
+# Maintainer: Fabio Cuccaro
+pkgname=unixlogic-mx
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='User service that manages the buttons, gestures, wheel and speed of a Logitech MX Master 3S'
+arch=('x86_64')
+url='https://github.com/FabioCuccaro/unixlogic_mx'
+license=('MIT')
+depends=('gcc-libs' 'glibc' 'systemd')
+makedepends=('git' 'rust>=1:1.100')
+optdepends=('hyprland: a profile for each application, workspace actions'
+            'libnotify: battery notifications')
+install=$pkgname.install
+# The commit of the tag is verified by git itself.
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd $pkgname
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p unixlogicd -p unixlogicctl
+}
+
+check() {
+  cd $pkgname
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo test --frozen
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 -t "$pkgdir/usr/bin" target/release/unixlogicd target/release/unixlogicctl
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/user" packaging/systemd/unixlogicd.service
+  sed -i 's|%h/.local/bin|/usr/bin|' "$pkgdir/usr/lib/systemd/user/unixlogicd.service"
+  install -Dm644 -t "$pkgdir/usr/lib/udev/rules.d" packaging/udev/60-unixlogic.rules
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}
