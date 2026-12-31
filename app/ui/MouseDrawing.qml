@@ -9,14 +9,19 @@ Item {
   property string svg
   // Controls to circle.
   property var marked: []
-  readonly property var centers: ({
-    middle: [214, 112], top: [214, 192], thumbwheel: [119, 226],
-    forward: [93, 276], back: [81, 312], thumb: [74, 372]
+  // Where each control is in the drawing: center, size and rotation.
+  readonly property var places: ({
+    middle: { x: 243, y: 116, width: 42, height: 116, turn: 0 },
+    top: { x: 243, y: 209, width: 38, height: 60, turn: 0 },
+    thumbwheel: { x: 149, y: 242, width: 46, height: 92, turn: -3 },
+    forward: { x: 110, y: 221, width: 30, height: 64, turn: -5 },
+    back: { x: 115, y: 276, width: 30, height: 64, turn: -6 },
+    thumb: { x: 60, y: 284, width: 56, height: 56, turn: 0 }
   })
   readonly property real unit: width / 360
   implicitHeight: width * 480 / 360
 
-  function center(key) { return Qt.point(centers[key][0] * unit, centers[key][1] * unit) }
+  function center(key) { return Qt.point(places[key].x * unit, places[key].y * unit) }
 
   readonly property var tints: ({
     "#363949": 0.17, "#45485c": 0.26, "#474a5e": 0.27, "#565a71": 0.36, "#777d9a": 0.56
@@ -46,13 +51,12 @@ Item {
     model: root.marked
     Rectangle {
       required property string modelData
-      readonly property point at: root.center(modelData)
-      readonly property bool wheel: modelData === "middle" || modelData === "thumbwheel"
-      width: 54 * root.unit
-      height: (modelData === "middle" ? 126 : wheel ? 82 : 54) * root.unit
-      x: at.x - width / 2
-      y: at.y - height / 2
-      rotation: modelData === "thumbwheel" ? 8 : 0
+      readonly property var place: root.places[modelData]
+      width: place.width * root.unit
+      height: place.height * root.unit
+      x: place.x * root.unit - width / 2
+      y: place.y * root.unit - height / 2
+      rotation: place.turn
       radius: width / 2
       color: "transparent"
       border { width: 3; color: root.theme.accent }

@@ -39,11 +39,16 @@ Item {
 
         // Fits the space left by the labels on both sides.
         readonly property real drawingWidth: Math.min(360, width - 2 * 172 - 24, (height - 110) * 0.75)
+        // The lines to the drawing must not cross each other or another control.
         readonly property var places: ({
-          middle: { right: true, slot: 0.233 }, top: { right: true, slot: 0.40 },
-          thumbwheel: { right: false, slot: 0.40 }, forward: { right: false, slot: 0.56 },
-          back: { right: false, slot: 0.72 }, thumb: { right: false, slot: 0.88 }
+          middle: { right: true, row: 0 }, top: { right: true, row: 1 }, thumbwheel: { right: true, row: 2 },
+          forward: { right: false, row: 0 }, back: { right: false, row: 1 }, thumb: { right: false, row: 2 }
         })
+        function rowY(place) {
+          // Rows are at least as far apart as a label is high.
+          const step = Math.max(62, drawing.height * (place.right ? 0.2 : 0.16))
+          return drawing.y + drawing.height * (place.right ? 0.22 : 0.34) + place.row * step
+        }
 
         MouseDrawing {
           id: drawing
@@ -62,8 +67,7 @@ Item {
             readonly property var place: stage.places[modelData.key]
             readonly property bool current: root.app.selected === modelData.key
             readonly property point target: Qt.point(drawing.x + drawing.center(modelData.key).x, drawing.y + drawing.center(modelData.key).y)
-            // On the left the labels keep a distance of at least their height.
-            readonly property real middle: drawing.y + drawing.height * place.slot
+            readonly property real middle: stage.rowY(place)
             readonly property real edge: place.right ? label.x : label.x + label.width
             anchors.fill: parent
             Shape {

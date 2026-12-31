@@ -72,7 +72,7 @@ Comportamento:
 
 ## Disegno del mouse
 
-[`interfaccia/mouse.svg`](interfaccia/mouse.svg) è un disegno originale, non derivato da immagini Logitech. `QSvgRenderer` di Qt 6.12.1 lo disegna correttamente, sfocature e maschere comprese; altre versioni di Qt non sono state provate.
+[`interfaccia/mouse.svg`](interfaccia/mouse.svg) è un disegno originale con le proporzioni dell'MX Master 3S; non contiene immagini o loghi Logitech. `QSvgRenderer` di Qt 6.12.1 lo disegna correttamente, sfocature e maschere comprese; altre versioni di Qt non sono state provate.
 
 Solo cinque tinte seguono il tema. Nel file hanno i valori di Tokyo Night e vanno sostituite prima di caricarlo:
 
@@ -84,7 +84,9 @@ Solo cinque tinte seguono il tema. Nel file hanno i valori di Tokyo Night e vann
 | `#565a71` | 36% |
 | `#777d9a` | 56% |
 
-Luci, ombre e rotelle metalliche restano uguali in ogni tema. Con un tema chiaro si sostituisce anche `opacity="1"`, presente su sei ombre, con `opacity="0.34"`.
+Luci, ombre e rotelle metalliche restano uguali in ogni tema. Con un tema chiaro si sostituisce anche `opacity="1"`, presente sulle ombre, con `opacity="0.34"`.
+
+Le altre immagini di questa pagina mostrano la prima versione del disegno.
 
 Le sfocature costano: conviene disegnarlo una volta in un'immagine e rifarlo solo quando cambiano tema o dimensione.
 
