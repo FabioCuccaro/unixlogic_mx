@@ -114,7 +114,7 @@ Fatta quando:
 
 ### Fase 3. Profili e widget (da fare)
 
-Cambio profilo in base alla finestra attiva e widget nella barra con batteria, carica, profilo e DPI.
+Cambio profilo in base alla finestra attiva e pannello nella barra, come in [INTERFACCIA.md](INTERFACCIA.md).
 
 Fatta quando:
 
@@ -125,7 +125,7 @@ Fatta quando:
 
 ### Fase 4. Finestra (da fare)
 
-Pagine Pulsanti, Puntamento, Scorrimento, Easy-Switch e Impostazioni; disegno del mouse originale in SVG con le azioni accanto ai pulsanti; colori dal `colors.toml` del tema.
+Finestra con il mouse al centro, come in [INTERFACCIA.md](INTERFACCIA.md). Il layout è approvato; l'aspetto grafico va rifinito con Fabio in questa fase.
 
 Fatta quando:
 
