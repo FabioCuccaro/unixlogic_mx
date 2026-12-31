@@ -11,12 +11,12 @@ Item {
   property var marked: []
   // Where each control is in the drawing: center, size and rotation.
   readonly property var places: ({
-    middle: { x: 243, y: 116, width: 42, height: 116, turn: 0 },
-    top: { x: 243, y: 209, width: 38, height: 60, turn: 0 },
-    thumbwheel: { x: 149, y: 242, width: 46, height: 92, turn: -3 },
-    forward: { x: 110, y: 221, width: 30, height: 64, turn: -5 },
-    back: { x: 115, y: 276, width: 30, height: 64, turn: -6 },
-    thumb: { x: 60, y: 284, width: 56, height: 56, turn: 0 }
+    middle: { x: 243, y: 115, width: 42, height: 106, turn: 0 },
+    top: { x: 243, y: 216, width: 34, height: 60, turn: 0 },
+    thumbwheel: { x: 150, y: 236, width: 46, height: 96, turn: -3 },
+    forward: { x: 111, y: 224, width: 26, height: 60, turn: -7 },
+    back: { x: 119, y: 281, width: 26, height: 60, turn: -7 },
+    thumb: { x: 58, y: 288, width: 46, height: 62, turn: 6 }
   })
   readonly property real unit: width / 360
   implicitHeight: width * 480 / 360
