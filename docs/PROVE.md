@@ -102,3 +102,34 @@ Stesso ambiente della fase 1. Servizio `unixlogicd` con la configurazione di ese
 - Effetto percepito di rotella libera, soglia SmartShift e inversione: verificati solo i valori letti dal mouse.
 - Azioni mute, multimedia, `key:`, `command:` e `workspace:N`; gesti in alto e in basso; pulsanti rotellina e superiore.
 - Ripristino dopo `kill -9` di DPI e rotelle: i valori originali vanno persi con il processo.
+
+## Fase 3 (31 dicembre 2026)
+
+Stesso ambiente, con il pannello sulla barra di Omarchy e il servizio avviato da systemd.
+
+| Prova | Esito |
+| --- | --- |
+| Profilo per Brave con avanti e indietro predefiniti | In Brave navigano tra le pagine, nelle altre finestre regolano il volume |
+| Cambio di finestra con "indietro" premuto | Il volume si ferma al rilascio |
+| Pannello: velocità | Il puntatore cambia subito; valore salvato nel file con i commenti intatti |
+| Pannello: rotella Scatti, SmartShift, Libera | Effetto sentito sulla rotella e salvato |
+| Pulsante superiore con il pannello aperto | La scelta si aggiorna da sola, tra Libera e SmartShift (o Scatti, se era la scelta salvata) |
+| Cavo collegato e scollegato | Il fulmine compare e scompare |
+| Mouse spento e riacceso | La barra mostra "assente", poi di nuovo la percentuale |
+| Servizio fermato e riavviato | La barra mostra "errore", poi si ricollega da sola |
+| DPI non disponibile | Rifiutato prima di scrivere il file |
+| Tema | Colori del tema attivo; tema chiaro guardato solo in anteprima |
+
+### Osservazioni
+
+- `openlogi-hidpp` segnala il passaggio tra scatti e rotella libera (`0x2121`, evento 1): il pannello lo usa per restare aggiornato.
+- Le web app hanno una classe propria (`brave-web.whatsapp.com__-Default`), quindi non seguono il profilo del browser.
+
+### Non provato
+
+- Notifica di batteria scarica: solo test automatici. Notifica di carica completa: non confermata sul computer.
+- Clic su "errore" per riavviare il servizio.
+- Nome del profilo nel pannello mentre Brave è attivo: visto solo in anteprima.
+- Barra verticale, più schermi, testi in italiano (Omarchy è in inglese).
+- Cambio di tema con il pannello già caricato.
+- Sospensione del computer e avvio automatico dopo un riavvio.

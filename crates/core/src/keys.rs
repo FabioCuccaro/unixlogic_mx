@@ -1,5 +1,34 @@
 //! Names of the keys a configuration may press, as Linux input codes.
 
+const NAMED: &[(&str, u16)] = &[
+    ("CTRL", 29),
+    ("SHIFT", 42),
+    ("ALT", 56),
+    ("SUPER", 125),
+    ("ALTGR", 100),
+    ("ESC", 1),
+    ("MINUS", 12),
+    ("EQUAL", 13),
+    ("BACKSPACE", 14),
+    ("TAB", 15),
+    ("ENTER", 28),
+    ("COMMA", 51),
+    ("PERIOD", 52),
+    ("SLASH", 53),
+    ("SPACE", 57),
+    ("HOME", 102),
+    ("UP", 103),
+    ("PAGEUP", 104),
+    ("LEFT", 105),
+    ("RIGHT", 106),
+    ("END", 107),
+    ("DOWN", 108),
+    ("PAGEDOWN", 109),
+    ("INSERT", 110),
+    ("DELETE", 111),
+    ("PRINT", 99),
+];
+
 /// Input code of a named key, ignoring case.
 pub fn code(name: &str) -> Option<u16> {
     let name = name.to_ascii_uppercase();
@@ -29,35 +58,21 @@ pub fn code(name: &str) -> Option<u16> {
             _ => None,
         };
     }
-    Some(match name.as_str() {
-        "CTRL" => 29,
-        "SHIFT" => 42,
-        "ALT" => 56,
-        "SUPER" => 125,
-        "ALTGR" => 100,
-        "ESC" => 1,
-        "MINUS" => 12,
-        "EQUAL" => 13,
-        "BACKSPACE" => 14,
-        "TAB" => 15,
-        "ENTER" => 28,
-        "COMMA" => 51,
-        "PERIOD" => 52,
-        "SLASH" => 53,
-        "SPACE" => 57,
-        "HOME" => 102,
-        "UP" => 103,
-        "PAGEUP" => 104,
-        "LEFT" => 105,
-        "RIGHT" => 106,
-        "END" => 107,
-        "DOWN" => 108,
-        "PAGEDOWN" => 109,
-        "INSERT" => 110,
-        "DELETE" => 111,
-        "PRINT" => 99,
-        _ => return None,
-    })
+    NAMED
+        .iter()
+        .find(|(known, _)| *known == name)
+        .map(|(_, code)| *code)
+}
+
+/// Name of an input code, the reverse of [`code`].
+pub fn name(wanted: u16) -> Option<String> {
+    let letters = ('0'..='9').chain('A'..='Z').map(String::from);
+    let functions = (1..=24).map(|number| format!("F{number}"));
+    let named = NAMED.iter().map(|(name, _)| (*name).to_owned());
+    letters
+        .chain(functions)
+        .chain(named)
+        .find(|name| code(name) == Some(wanted))
 }
 
 pub const MUTE: u16 = 113;
@@ -100,6 +115,17 @@ mod tests {
         ] {
             assert_eq!(code(name), Some(expected), "{name}");
         }
+    }
+
+    #[test]
+    fn names_round_trip() {
+        for wanted in all_codes() {
+            if let Some(name) = name(wanted) {
+                assert_eq!(code(&name), Some(wanted), "{name}");
+            }
+        }
+        assert_eq!(name(29).as_deref(), Some("CTRL"));
+        assert_eq!(name(MUTE), None);
     }
 
     #[test]

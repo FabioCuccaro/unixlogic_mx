@@ -1,0 +1,166 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
+
+// Shows what unixlogicd reports and sends it the few changes the panel offers.
+// The service is the only one that talks to the mouse.
+BarWidget {
+  id: root
+  moduleName: "io.github.fabiocuccaro.unixlogic-mx"
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
+
+  // Off only to look at a made-up `status` without the service.
+  property bool live: true
+  property bool online: false
+  property var status: null
+  property string failure: ""
+  property bool popupOpen: false
+
+  readonly property var mouse: online && status && status.mouse ? status.mouse : null
+  readonly property var battery: mouse && mouse.battery ? mouse.battery : null
+  readonly property bool charging: battery !== null && battery.state === "charging"
+  readonly property bool full: battery !== null && battery.state === "full"
+  readonly property bool low: battery !== null && battery.state === "discharging" && battery.percent <= 15
+  // One word for everything the bar and the panel tell apart.
+  readonly property string condition: !online ? "error"
+    : !mouse ? "missing"
+    : charging ? "charging"
+    : full ? "full"
+    : low ? "low" : "battery"
+
+  property color green: Commons.Color.accent
+  readonly property color tone: condition === "charging" || condition === "full" ? green
+    : condition === "low" ? Commons.Color.warning
+    : condition === "error" ? Commons.Color.urgent
+    : root.bar ? root.bar.barForeground : Commons.Color.foreground
+
+  // Lets `omarchy-shell shell toggle` open the panel, from a hotkey or a button.
+  readonly property bool opened: popupOpen
+  function open() { popupOpen = true }
+  function close() { popupOpen = false }
+
+  function send(request) {
+    failure = ""
+    if (!link.connected) return
+    link.write(JSON.stringify(request) + "\n")
+    link.flush()
+  }
+
+  function receive(line) {
+    let message
+    try { message = JSON.parse(line) } catch (error) { return }
+    if (message.result === "status") {
+      status = message
+      online = true
+    } else if (message.result === "error") {
+      failure = String(message.message || "").slice(0, 400)
+    }
+  }
+
+  function describe(control) {
+    const action = String(control.action).slice(0, 120)
+    if (action === "default") return strings.t("default." + control.key)
+    const pair = control.key === "thumbwheel" ? action.split(" / ") : []
+    if (pair.length === 2) return strings.t("action.pair").arg(name(pair[0])).arg(name(pair[1]))
+    return name(action)
+  }
+
+  function name(action) {
+    const colon = action.indexOf(":")
+    if (colon < 0) return strings.t("action." + action)
+    const kind = action.slice(0, colon)
+    const value = action.slice(colon + 1)
+    if (kind === "key") return value
+    return strings.t(kind === "menu" ? "action.menu-page" : "action." + kind).arg(value)
+  }
+
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  Socket {
+    id: link
+    path: Quickshell.env("XDG_RUNTIME_DIR") + "/unixlogic.sock"
+    connected: root.live
+    parser: SplitParser { onRead: line => root.receive(line) }
+    onConnectionStateChanged: {
+      if (connected) root.send({ command: "watch" })
+      else if (root.live) root.online = false
+    }
+  }
+
+  // Runs only while the service is away.
+  Timer {
+    interval: 3000
+    repeat: true
+    running: root.live && !link.connected
+    onTriggered: link.connected = true
+  }
+
+  // The shell's palette has no green, so it is read from the theme itself.
+  FileView {
+    id: palette
+    path: Commons.Color.currentThemePath + "/colors.toml"
+    onLoaded: {
+      const found = text().match(/^green\s*=\s*"(#[0-9a-fA-F]{6})"/m)
+      root.green = found ? found[1] : Commons.Color.accent
+    }
+  }
+
+  Connections {
+    target: Commons.Color
+    function onAccentChanged() { palette.reload() }
+    function onBackgroundChanged() { palette.reload() }
+  }
+
+  WidgetButton {
+    id: button
+    anchors.fill: parent
+    bar: root.bar
+    foreground: root.tone
+    dimmed: root.condition === "missing"
+    readonly property string separator: root.vertical ? "\n" : " "
+    // The mouse comes last, like the icon of the computer's battery.
+    text: {
+      const parts = []
+      if (root.condition === "error") parts.push(strings.t("bar.error"))
+      else if (root.condition === "missing") parts.push(strings.t("bar.missing"))
+      else {
+        if (root.battery) parts.push(strings.t("percent").arg(root.battery.percent))
+        if (root.charging || root.full) parts.push("󱐋")
+        if (root.low) parts.push("󰀦")
+      }
+      parts.push("󰍽")
+      return parts.join(separator)
+    }
+    tooltipText: root.battery ? strings.t("tooltip." + root.condition).arg(root.battery.percent)
+      : strings.t("tooltip." + (root.condition === "error" ? "error" : "missing"))
+    onPressed: function(mouseButton) {
+      if (root.condition === "error") {
+        root.popupOpen = false
+        Quickshell.execDetached(["systemctl", "--user", "restart", "unixlogicd"])
+      } else {
+        root.popupOpen = !root.popupOpen
+      }
+    }
+  }
+
+  PopupCard {
+    id: popup
+    anchorItem: root
+    bar: root.bar
+    owner: root
+    open: root.popupOpen
+    contentWidth: popup.fittedContentWidth(Style.space(400))
+    contentHeight: popup.fittedContentHeight(panel.implicitHeight)
+
+    MousePanel {
+      id: panel
+      width: parent.width
+      widget: root
+      strings: strings
+    }
+  }
+}

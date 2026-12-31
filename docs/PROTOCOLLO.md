@@ -23,7 +23,7 @@ Un messaggio lungo è di 20 byte: `0x11`, indice dispositivo, indice funzione, `
 | `0x1B04` | Pulsanti | comando 0: quanti; comando 1: descrizione; comando 2: stato della cattura | comando 3: cattura | lettura; cattura di pollice, avanti e indietro |
 | `0x2201` | DPI | comando 2, parametro sensore 0; valore nei byte 1-2 | comando 3: sensore, DPI in 2 byte | lettura e scrittura |
 | `0x2110` | SmartShift | comando 0: modalità, soglia, soglia predefinita | comando 1: modalità, soglia | lettura e scrittura |
-| `0x2121` | Rotella | comando 1; bit `0x04` = invertita | comando 2 | lettura e scrittura |
+| `0x2121` | Rotella | comando 1; bit `0x04` = invertita; evento 1: passaggio tra scatti e libera | comando 2 | lettura, scrittura ed evento 1 |
 | `0x2150` | Rotella del pollice | comando 1; byte 0 = cattura, byte 1 bit 0 = invertita | comando 2; evento 0: rotazione nei byte 0-1, con segno | lettura, scrittura ed evento |
 | `0x1814` | Cambio computer | comando 0: numero e computer attuale (da 0) | comando 1, senza risposta | lettura |
 | `0x1815` | Nomi dei computer | comandi 1 e 3 | – | presente, non letta |

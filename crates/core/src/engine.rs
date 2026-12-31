@@ -54,6 +54,12 @@ impl Engine {
         &self.settings
     }
 
+    /// Whether no captured button is held. Settings should reach the mouse only
+    /// then: a button given back while held would never report its release.
+    pub fn idle(&self) -> bool {
+        self.held.is_empty()
+    }
+
     /// Applies to the next press; buttons already held keep their action.
     pub fn set_settings(&mut self, settings: Settings) {
         self.settings = settings;

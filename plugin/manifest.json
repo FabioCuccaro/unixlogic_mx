@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.fabiocuccaro.unixlogic-mx",
+  "name": "UnixLogic MX",
+  "version": "0.1.0",
+  "author": "Fabio Cuccaro",
+  "description": "Battery, profile, speed and wheel of a Logitech MX mouse. Needs the unixlogicd service.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "UnixLogic MX",
+    "description": "Battery, profile, speed and wheel of a Logitech MX mouse.",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

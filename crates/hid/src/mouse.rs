@@ -8,7 +8,8 @@ use futures::{
 use hidpp::feature::{
     CreatableFeature, EmittingFeature,
     adjustable_dpi::AdjustableDpiFeature,
-    hires_wheel::HiResWheelFeature,
+    change_host::ChangeHostFeature,
+    hires_wheel::{HiResWheelEvent, HiResWheelFeature},
     reprog_controls::{CidReportingChange, ControlId, ReprogControlsEvent, ReprogControlsFeature},
     smartshift::{SmartShiftFeature, WheelMode as RatchetMode},
     thumbwheel::{ThumbwheelEvent, ThumbwheelFeature, ThumbwheelReportingMode},
@@ -17,8 +18,9 @@ use hidpp::feature::{
 };
 use unixlogic_core::{
     config::{ButtonConfig, Settings, WheelMode},
+    edit::SMARTSHIFT_NEVER,
     model::Model,
-    protocol::{Battery, Charge},
+    protocol::{Battery, Charge, DpiRange, Wheel},
 };
 
 use crate::{BoxError, MouseNode, Session};
@@ -37,6 +39,8 @@ pub enum MouseEvent {
     /// Thumb wheel rotation while it is captured.
     Rotation(i16),
     Battery(Battery),
+    /// The main wheel switched between steps and free.
+    WheelSwitched,
     /// The mouse restarted and may have forgotten its settings.
     Restarted,
     /// The mouse is gone; nothing else will follow.
@@ -74,6 +78,7 @@ pub struct Mouse {
     controls: Arc<ReprogControlsFeature>,
     battery: Option<Arc<UnifiedBatteryFeature>>,
     thumbwheel: Option<Arc<ThumbwheelFeature>>,
+    wheel: Option<Arc<HiResWheelFeature>>,
 }
 
 impl Mouse {
@@ -86,6 +91,7 @@ impl Mouse {
                 .ok_or("il mouse non permette di catturare i pulsanti")?,
             battery: session.feature(),
             thumbwheel: session.feature(),
+            wheel: session.feature(),
             session,
         })
     }
@@ -140,6 +146,19 @@ impl Mouse {
                     .boxed(),
             );
         }
+        if let Some(wheel) = &self.wheel {
+            sources.push(
+                wheel
+                    .listen()
+                    .filter_map(|event| {
+                        ready(match event {
+                            HiResWheelEvent::RatchetSwitch(_) => Some(MouseEvent::WheelSwitched),
+                            _ => None,
+                        })
+                    })
+                    .boxed(),
+            );
+        }
         if let Some(status) = self.session.feature::<WirelessDeviceStatusFeature>() {
             // The feature stops reporting when dropped, so the stream owns it.
             let events = status.listen();
@@ -165,6 +184,54 @@ impl Mouse {
     pub async fn dpi(&self) -> Result<Option<u16>, BoxError> {
         match self.session.feature::<AdjustableDpiFeature>() {
             Some(dpi) => Ok(Some(dpi.get_sensor_dpi(SENSOR).await?)),
+            None => Ok(None),
+        }
+    }
+
+    pub async fn dpi_range(&self) -> Result<Option<DpiRange>, BoxError> {
+        let Some(dpi) = self.session.feature::<AdjustableDpiFeature>() else {
+            return Ok(None);
+        };
+        let list = dpi.get_sensor_dpi_list(SENSOR).await?;
+        Ok(match list.as_slice() {
+            [min, second, .., max] => Some(DpiRange {
+                min: *min,
+                max: *max,
+                step: second - min,
+            }),
+            _ => None,
+        })
+    }
+
+    /// How the wheel is set to turn, whoever set it.
+    pub async fn wheel(&self) -> Result<Option<Wheel>, BoxError> {
+        let Some(smartshift) = self.session.feature::<SmartShiftFeature>() else {
+            return Ok(None);
+        };
+        let now = smartshift.get_ratchet_control_mode().await?;
+        Ok(match now.wheel_mode {
+            RatchetMode::Freespin => Some(Wheel::Free),
+            RatchetMode::Ratchet if now.auto_disengage == SMARTSHIFT_NEVER => Some(Wheel::Ratchet),
+            RatchetMode::Ratchet => Some(Wheel::Smartshift),
+            _ => None,
+        })
+    }
+
+    /// The mouse's own SmartShift threshold.
+    pub async fn default_smartshift(&self) -> Result<Option<u8>, BoxError> {
+        match self.session.feature::<SmartShiftFeature>() {
+            Some(smartshift) => {
+                let mode = smartshift.get_ratchet_control_mode().await?;
+                Ok(Some(mode.auto_disengage_default))
+            }
+            None => Ok(None),
+        }
+    }
+
+    /// The Easy-Switch position in use, from 1.
+    pub async fn host(&self) -> Result<Option<u8>, BoxError> {
+        match self.session.feature::<ChangeHostFeature>() {
+            Some(hosts) => Ok(Some(hosts.get_host_info().await?.current_host + 1)),
             None => Ok(None),
         }
     }
