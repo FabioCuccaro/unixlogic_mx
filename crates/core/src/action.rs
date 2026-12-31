@@ -1,6 +1,6 @@
 //! What a button, a gesture or the thumb wheel can do.
 
-use std::str::FromStr;
+use std::{fmt, str::FromStr};
 
 use serde::Deserialize;
 
@@ -26,6 +26,42 @@ pub enum Workspace {
     Previous,
     Next,
     Number(u32),
+}
+
+/// Names for single media keys.
+const MEDIA: &[(&str, u16)] = &[
+    ("volume-up", keys::VOLUME_UP),
+    ("volume-down", keys::VOLUME_DOWN),
+    ("mute", keys::MUTE),
+    ("play-pause", keys::PLAY_PAUSE),
+    ("next-track", keys::NEXT_TRACK),
+    ("previous-track", keys::PREVIOUS_TRACK),
+];
+
+/// Writes the action as it appears in the configuration file.
+impl fmt::Display for Action {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Self::Default => f.write_str("default"),
+            Self::Nothing => f.write_str("none"),
+            Self::Command(command) => write!(f, "command:{command}"),
+            Self::Workspace(Workspace::Previous) => f.write_str("workspace-previous"),
+            Self::Workspace(Workspace::Next) => f.write_str("workspace-next"),
+            Self::Workspace(Workspace::Number(number)) => write!(f, "workspace:{number}"),
+            Self::Menu(None) => f.write_str("menu"),
+            Self::Menu(Some(page)) => write!(f, "menu:{page}"),
+            Self::Keys(codes) => {
+                if let Some((name, _)) = MEDIA.iter().find(|(_, code)| *codes == [*code]) {
+                    return f.write_str(name);
+                }
+                let names: Vec<String> = codes
+                    .iter()
+                    .map(|&code| keys::name(code).unwrap_or_else(|| code.to_string()))
+                    .collect();
+                write!(f, "key:{}", names.join("+"))
+            }
+        }
+    }
 }
 
 impl TryFrom<String> for Action {
@@ -58,15 +94,13 @@ impl FromStr for Action {
                 other => Err(unknown(other)),
             };
         }
-        Ok(match text.trim() {
+        let text = text.trim();
+        if let Some((_, code)) = MEDIA.iter().find(|(name, _)| *name == text) {
+            return Ok(Self::Keys(vec![*code]));
+        }
+        Ok(match text {
             "default" => Self::Default,
             "none" => Self::Nothing,
-            "volume-up" => Self::Keys(vec![keys::VOLUME_UP]),
-            "volume-down" => Self::Keys(vec![keys::VOLUME_DOWN]),
-            "mute" => Self::Keys(vec![keys::MUTE]),
-            "play-pause" => Self::Keys(vec![keys::PLAY_PAUSE]),
-            "next-track" => Self::Keys(vec![keys::NEXT_TRACK]),
-            "previous-track" => Self::Keys(vec![keys::PREVIOUS_TRACK]),
             "workspace-next" => Self::Workspace(Workspace::Next),
             "workspace-previous" => Self::Workspace(Workspace::Previous),
             "menu" => Self::Menu(None),
@@ -113,6 +147,24 @@ mod tests {
             parse("command:echo a:b"),
             Action::Command("echo a:b".into())
         );
+    }
+
+    #[test]
+    fn writes_what_it_reads() {
+        for text in [
+            "default",
+            "none",
+            "volume-up",
+            "previous-track",
+            "key:CTRL+SHIFT+T",
+            "workspace-next",
+            "workspace:3",
+            "menu",
+            "menu:system",
+            "command:echo a:b",
+        ] {
+            assert_eq!(text.parse::<Action>().unwrap().to_string(), text);
+        }
     }
 
     #[test]

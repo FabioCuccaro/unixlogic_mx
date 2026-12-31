@@ -11,6 +11,10 @@ pub enum Change {
 pub struct HeldButtons(Vec<u16>);
 
 impl HeldButtons {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     /// Applies a snapshot, where 0 marks an empty slot. Releases come first.
     pub fn update(&mut self, snapshot: &[u16]) -> Vec<Change> {
         let mut now: Vec<u16> = Vec::new();

@@ -19,6 +19,8 @@ const USAGE: &str = "\
 Uso: unixlogicctl <comando>
 
   status [--json]   mouse, batteria, DPI ed eventuali errori
+  dpi VALORE        cambia la velocità e la salva
+  wheel MODO        ratchet (scatti), smartshift o free (libera), e lo salva
   reload            rilegge la configurazione
   check [file]      controlla la configurazione senza applicarla
   init              crea una configurazione di esempio, se non esiste";
@@ -29,6 +31,10 @@ fn main() -> ExitCode {
     let result = match args.as_slice() {
         ["status"] => status(false),
         ["status", "--json"] => status(true),
+        ["dpi", value] => dpi(value),
+        ["wheel", mode] => mode
+            .parse()
+            .and_then(|mode| call(Request::SetWheel { mode }).map(drop)),
         ["reload"] => reload(),
         ["check"] => config_file().and_then(|path| check(&path)),
         ["check", file] => check(Path::new(file)),
@@ -109,6 +115,13 @@ fn describe(status: &Status) -> String {
         text += &format!("Configurazione: {error}\n");
     }
     text
+}
+
+fn dpi(value: &str) -> Result<(), String> {
+    let value = value
+        .parse()
+        .map_err(|_| format!("\"{value}\" non è un numero valido"))?;
+    call(Request::SetDpi { value }).map(drop)
 }
 
 fn reload() -> Result<(), String> {

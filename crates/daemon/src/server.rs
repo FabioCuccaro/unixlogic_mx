@@ -3,12 +3,13 @@
 use std::{
     fs::{self, Permissions},
     io::{self, BufRead, BufReader, Read, Write},
+    net::Shutdown,
     os::unix::{
         fs::PermissionsExt,
         net::{UnixListener, UnixStream},
     },
     path::{Path, PathBuf},
-    sync::mpsc,
+    sync::{Mutex, mpsc},
     thread,
 };
 
@@ -21,6 +22,7 @@ const MAX_LINE: u64 = 4096;
 /// A request and where its answer goes.
 pub struct Call {
     pub request: Request,
+    /// Kept open by the service for a [`Request::Watch`].
     pub reply: mpsc::Sender<Response>,
 }
 
@@ -70,37 +72,54 @@ fn bind(path: &Path) -> io::Result<UnixListener> {
 
 fn serve(stream: &UnixStream, calls: &Sender<Call>) -> io::Result<()> {
     let mut reader = BufReader::new(stream);
-    loop {
-        let mut line = String::new();
-        if (&mut reader).take(MAX_LINE).read_line(&mut line)? == 0 {
-            return Ok(());
-        }
-        let response = answer(&line, calls);
-        let mut text = serde_json::to_string(&response)?;
+    // Status updates and answers share the connection, one line at a time.
+    let writer = Mutex::new(stream);
+    let send = |response: &Response| -> io::Result<()> {
+        let mut text = serde_json::to_string(response)?;
         text.push('\n');
-        (&mut &*stream).write_all(text.as_bytes())?;
-        if !line.ends_with('\n') {
-            return Ok(());
+        let mut stream = writer.lock().map_err(|_| io::ErrorKind::Other)?;
+        stream.write_all(text.as_bytes())
+    };
+    let send = &send;
+    thread::scope(|scope| {
+        loop {
+            let mut line = String::new();
+            if (&mut reader).take(MAX_LINE).read_line(&mut line)? == 0 {
+                // Ends the watching threads, whose next write fails.
+                return stream.shutdown(Shutdown::Both);
+            }
+            let (first, more) = answer(&line, calls);
+            send(&first)?;
+            if let Some(updates) = more {
+                scope.spawn(move || updates.iter().try_for_each(|update| send(&update)));
+            }
+            if !line.ends_with('\n') {
+                return stream.shutdown(Shutdown::Both);
+            }
         }
-    }
+    })
 }
 
-fn answer(line: &str, calls: &Sender<Call>) -> Response {
-    let error = |message: String| Response::Error { message };
+/// The answer to a line and, for a watch, the updates that follow it.
+fn answer(line: &str, calls: &Sender<Call>) -> (Response, Option<mpsc::Receiver<Response>>) {
+    let error = |message: String| (Response::Error { message }, None);
     let request = match serde_json::from_str(line) {
         Ok(request) => request,
         Err(cause) => return error(format!("richiesta non valida: {cause}")),
     };
-    let (reply, response) = mpsc::channel();
-    let stopping = || error("il servizio si sta fermando".into());
-    if calls.send_blocking(Call { request, reply }).is_err() {
-        return stopping();
+    let (reply, responses) = mpsc::channel();
+    if calls.send_blocking(Call { request, reply }).is_ok()
+        && let Ok(first) = responses.recv()
+    {
+        return (first, (request == Request::Watch).then_some(responses));
     }
-    response.recv().unwrap_or_else(|_| stopping())
+    error("il servizio si sta fermando".into())
 }
 
 #[cfg(test)]
 mod tests {
+    use unixlogic_core::protocol::Status;
+
     use super::*;
 
     #[test]
@@ -119,8 +138,11 @@ mod tests {
         let calls = server.calls.clone();
         thread::spawn(move || {
             while let Ok(call) = calls.recv_blocking() {
-                assert_eq!(call.request, Request::Reload);
                 call.reply.send(Response::Done).unwrap();
+                if call.request == Request::Watch {
+                    let update = Response::Status(Status::default());
+                    call.reply.send(update).unwrap();
+                }
             }
         });
         let mut stream = UnixStream::connect(&path).unwrap();
@@ -135,7 +157,20 @@ mod tests {
                 .unwrap()
                 .contains("richiesta non valida")
         );
-        assert_eq!(lines.next().unwrap().unwrap(), "{\"result\":\"done\"}");
+        let done = "{\"result\":\"done\"}";
+        assert_eq!(lines.next().unwrap().unwrap(), done);
+
+        let mut stream = UnixStream::connect(&path).unwrap();
+        stream.write_all(b"{\"command\":\"watch\"}\n").unwrap();
+        let mut lines = BufReader::new(stream).lines();
+        assert_eq!(lines.next().unwrap().unwrap(), done);
+        assert!(
+            lines
+                .next()
+                .unwrap()
+                .unwrap()
+                .contains("\"result\":\"status\"")
+        );
 
         drop(server);
         assert!(!path.exists());

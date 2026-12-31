@@ -1,6 +1,11 @@
 //! The main loop: mouse events in, actions out.
 
-use std::{fs, io, path::PathBuf, time::Duration};
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+    sync::mpsc,
+    time::Duration,
+};
 
 use async_channel::Receiver;
 use async_io::Timer;
@@ -11,11 +16,13 @@ use futures::{
 };
 use unixlogic_core::{
     action::Action,
-    config::{Config, Settings},
+    battery::LowBattery,
+    config::{ButtonConfig, Config, Settings},
+    edit,
     engine::{Engine, Step},
     model::{MX_MASTER_3S, Model},
     paths,
-    protocol::{Battery, MouseStatus, Request, Response, Status},
+    protocol::{self, Battery, DpiRange, MouseStatus, Request, Response, Status, Wheel},
 };
 use unixlogic_hid::{BoxError, Mouse, MouseEvent, Originals, find_mouse};
 
@@ -29,10 +36,14 @@ use crate::{
 /// did not answer. Never used while it works: then everything is an event.
 const RETRY: Duration = Duration::from_secs(1);
 const RESTORE_ATTEMPTS: u32 = 3;
+/// Used when the mouse does not tell its own.
+const DEFAULT_SMARTSHIFT: u8 = 10;
 
 enum Control {
     Stop,
     Call(Call),
+    /// The class of the window that got the focus.
+    Focus(String),
 }
 
 enum Next {
@@ -46,6 +57,12 @@ struct Connected {
     events: BoxStream<'static, MouseEvent>,
     battery: Option<Battery>,
     dpi: Option<u16>,
+    dpi_range: Option<DpiRange>,
+    wheel: Option<Wheel>,
+    smartshift: u8,
+    host: Option<u8>,
+    /// The wheel mode may differ from `wheel`.
+    wheel_changed: bool,
     /// The settings did not reach the mouse yet.
     pending: bool,
 }
@@ -60,6 +77,12 @@ struct Service {
     keyboard: Keyboard,
     originals: Originals,
     connected: Option<Connected>,
+    low_battery: LowBattery,
+    /// Class of the focused window.
+    app: String,
+    watchers: Vec<mpsc::Sender<Response>>,
+    /// The last status sent to the watchers.
+    published: Status,
 }
 
 pub fn run() -> Result<(), BoxError> {
@@ -80,6 +103,10 @@ pub fn run() -> Result<(), BoxError> {
         keyboard,
         originals: Originals::default(),
         connected: None,
+        low_battery: LowBattery::default(),
+        app: String::new(),
+        watchers: Vec::new(),
+        published: Status::default(),
     };
     // A wrong file must not stop the service: it starts without changes.
     if let Err(error) = service.load_config() {
@@ -91,10 +118,11 @@ pub fn run() -> Result<(), BoxError> {
 
 impl Service {
     async fn serve(&mut self, stopped: Receiver<()>, calls: Receiver<Call>) {
-        let mut control = stream::select(
+        let mut control = stream::select_all([
             stopped.map(|()| Control::Stop).boxed(),
             calls.map(Control::Call).boxed(),
-        );
+            desktop::watch_focus().map(Control::Focus).boxed(),
+        ]);
         let mut last_error = String::new();
         println!("Servizio avviato.");
         loop {
@@ -110,16 +138,26 @@ impl Service {
                     }
                 }
             }
-            if self.connected.as_ref().is_some_and(|mouse| mouse.pending) {
-                self.apply().await;
+            // Waits for held buttons: a gesture that changes workspace also
+            // changes the focused window before the button is released.
+            if self.engine.idle() {
+                self.follow_app();
+                if self.connected.as_ref().is_some_and(|mouse| mouse.pending) {
+                    self.apply().await;
+                }
+                self.read_wheel().await;
+                self.publish();
             }
             match next(&mut control, self.connected.as_mut()).await {
                 Next::Control(Control::Stop) => break,
                 Next::Control(Control::Call(call)) => {
                     let response = self.answer(call.request).await;
                     // The client may be gone already.
-                    let _ = call.reply.send(response);
+                    if call.reply.send(response).is_ok() && call.request == Request::Watch {
+                        self.watchers.push(call.reply);
+                    }
                 }
+                Next::Control(Control::Focus(app)) => self.app = app,
                 Next::Mouse(event) => self.handle(event),
                 Next::Retry => {}
             }
@@ -135,14 +173,25 @@ impl Service {
         // Before anything is captured, so no event is missed.
         let events = mouse.events();
         let battery = mouse.battery().await?;
+        let dpi_range = mouse.dpi_range().await?;
+        let smartshift = mouse.default_smartshift().await?;
+        let host = mouse.host().await?;
         println!("{} collegato.", mouse.model.name);
         self.connected = Some(Connected {
             mouse,
             events,
             battery,
             dpi: None,
+            dpi_range,
+            wheel: None,
+            smartshift: smartshift.unwrap_or(DEFAULT_SMARTSHIFT),
+            host,
+            wheel_changed: true,
             pending: true,
         });
+        if let Some(battery) = battery {
+            self.check_battery(battery);
+        }
         Ok(())
     }
 
@@ -165,12 +214,55 @@ impl Service {
                 }
                 self.refused = refused;
                 connected.dpi = dpi;
+                connected.wheel_changed = true;
                 connected.pending = false;
             }
             Err(error) => {
                 eprintln!("Il mouse non risponde, riprovo: {error}");
                 connected.pending = true;
             }
+        }
+    }
+
+    /// Switches to the profile of the focused window.
+    fn follow_app(&mut self) {
+        let settings = self.config.resolve(Some(&self.app), self.model());
+        if settings == *self.engine.settings() {
+            return;
+        }
+        self.engine.set_settings(settings);
+        if let Some(connected) = &mut self.connected {
+            connected.pending = true;
+        }
+    }
+
+    async fn read_wheel(&mut self) {
+        let Some(connected) = self.connected.as_mut().filter(|mouse| mouse.wheel_changed) else {
+            return;
+        };
+        // Only shown to the user, so a failure waits for the next change.
+        connected.wheel_changed = false;
+        if let Ok(wheel) = connected.mouse.wheel().await {
+            connected.wheel = wheel;
+        }
+    }
+
+    /// Sends the status to the watchers if it changed.
+    fn publish(&mut self) {
+        let status = self.status();
+        if status == self.published {
+            return;
+        }
+        self.published = status.clone();
+        self.watchers
+            .retain(|watcher| watcher.send(Response::Status(status.clone())).is_ok());
+    }
+
+    fn check_battery(&mut self, battery: Battery) {
+        if self.low_battery.update(battery)
+            && let Err(error) = desktop::warn_low_battery(battery.percent)
+        {
+            eprintln!("Avviso non inviato: {error}");
         }
     }
 
@@ -182,6 +274,13 @@ impl Service {
             MouseEvent::Battery(battery) => {
                 if let Some(connected) = &mut self.connected {
                     connected.battery = Some(battery);
+                }
+                self.check_battery(battery);
+                Vec::new()
+            }
+            MouseEvent::WheelSwitched => {
+                if let Some(connected) = &mut self.connected {
+                    connected.wheel_changed = true;
                 }
                 Vec::new()
             }
@@ -228,36 +327,107 @@ impl Service {
     }
 
     async fn answer(&mut self, request: Request) -> Response {
-        match request {
-            Request::Status => Response::Status(self.status()),
-            Request::Reload => {
-                if let Err(message) = self.load_config() {
-                    eprintln!("{message}");
-                    return Response::Error { message };
-                }
-                self.apply().await;
-                println!("Configurazione ricaricata.");
-                if self.refused.is_empty() {
-                    Response::Done
-                } else {
-                    Response::Error {
-                        message: self.refused.join("\n"),
-                    }
-                }
+        let result = match request {
+            Request::Status | Request::Watch => return Response::Status(self.status()),
+            Request::Reload => self.load_config(),
+            Request::SetDpi { value } => self.check_dpi(value).and_then(|()| {
+                self.edit_config(|text, profile, _| edit::set_dpi(text, profile, value))
+            }),
+            Request::SetWheel { mode } => self.edit_config(|text, profile, threshold| {
+                edit::set_wheel(text, profile, mode, threshold)
+            }),
+        };
+        if let Err(message) = result {
+            eprintln!("{message}");
+            return Response::Error { message };
+        }
+        // Buttons held across a change end their action here.
+        let steps = self.engine.release_all();
+        self.execute(steps);
+        self.follow_app();
+        self.apply().await;
+        if self.refused.is_empty() {
+            Response::Done
+        } else {
+            Response::Error {
+                message: self.refused.join("\n"),
             }
         }
     }
 
+    /// Refuses a speed the mouse does not have before it reaches the file.
+    fn check_dpi(&self, value: u16) -> Result<(), String> {
+        let range = self.connected.as_ref().and_then(|mouse| mouse.dpi_range);
+        match range {
+            Some(range) if !range.contains(value) => Err(format!(
+                "{value} DPI non disponibile: da {} a {}, a passi di {}",
+                range.min, range.max, range.step
+            )),
+            _ => Ok(()),
+        }
+    }
+
+    /// Changes the file, unless the result would not be valid, and loads it.
+    fn edit_config(
+        &mut self,
+        change: impl Fn(&str, Option<&str>, u8) -> Result<String, String>,
+    ) -> Result<(), String> {
+        let threshold = self
+            .connected
+            .as_ref()
+            .map_or(DEFAULT_SMARTSHIFT, |connected| connected.smartshift);
+        let profile = self.engine.settings().profile.clone();
+        let named = |error: String| format!("{}: {error}", self.config_path.display());
+        let text = match fs::read_to_string(&self.config_path) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
+            text => text.map_err(|error| named(error.to_string()))?,
+        };
+        let text = change(&text, profile.as_deref(), threshold).map_err(named)?;
+        Config::parse(&text, self.model()).map_err(named)?;
+        replace(&self.config_path, &text).map_err(|error| named(error.to_string()))?;
+        self.load_config()
+    }
+
     fn status(&self) -> Status {
         let refused = (!self.refused.is_empty()).then(|| self.refused.join("\n"));
+        let settings = self.engine.settings();
+        let mut controls: Vec<protocol::Control> = self
+            .model()
+            .buttons
+            .iter()
+            .map(|button| protocol::Control {
+                key: button.key.to_owned(),
+                action: match settings.buttons.get(&button.cid) {
+                    None => Action::Default.to_string(),
+                    Some(ButtonConfig::Single(action)) => action.to_string(),
+                    Some(ButtonConfig::Gestures(_)) => "gestures".to_owned(),
+                },
+            })
+            .collect();
+        let wheel = &settings.thumbwheel;
+        controls.push(protocol::Control {
+            key: "thumbwheel".to_owned(),
+            action: if wheel.captured() {
+                let name = |action: &Option<Action>| {
+                    action.as_ref().unwrap_or(&Action::Nothing).to_string()
+                };
+                format!("{} / {}", name(&wheel.left), name(&wheel.right))
+            } else {
+                Action::Default.to_string()
+            },
+        });
         Status {
             mouse: self.connected.as_ref().map(|connected| MouseStatus {
                 model: connected.mouse.model.name.to_owned(),
                 battery: connected.battery,
                 dpi: connected.dpi,
+                dpi_range: connected.dpi_range,
+                wheel: connected.wheel,
+                host: connected.host,
             }),
-            profile: self.engine.settings().profile.clone(),
+            profile: settings.profile.clone(),
             config_error: self.config_error.clone().or(refused),
+            controls,
         }
     }
 
@@ -282,9 +452,6 @@ impl Service {
             Ok(config) => {
                 self.config = config;
                 self.config_error = None;
-                // The profile of the focused window arrives with phase 3.
-                self.engine
-                    .set_settings(self.config.resolve(None, self.model()));
                 Ok(())
             }
             Err(error) => {
@@ -314,6 +481,17 @@ impl Service {
         }
         eprintln!("Mouse non ripristinato: spegnilo e riaccendilo.");
     }
+}
+
+/// Writes the whole file or nothing, following a link to the real file.
+fn replace(path: &Path, text: &str) -> io::Result<()> {
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir)?;
+    }
+    let path = fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
+    let temporary = path.with_extension("toml.new");
+    fs::write(&temporary, text)?;
+    fs::rename(temporary, path)
 }
 
 /// Waits for the next thing to do. Both streams keep what is not taken.

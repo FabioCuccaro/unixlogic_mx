@@ -130,7 +130,7 @@ Risultati in [PROVE.md](PROVE.md). Scelte da conoscere:
 - i profili si leggono e si controllano, ma il cambio in base alla finestra arriva con la fase 3;
 - senza mouse il servizio lo cerca una volta al secondo; con il mouse collegato lavora solo a eventi.
 
-### Fase 3. Profili e widget (da fare)
+### Fase 3. Profili e widget (in corso)
 
 Cambio profilo in base alla finestra attiva e pannello nella barra, come in [INTERFACCIA.md](INTERFACCIA.md).
 

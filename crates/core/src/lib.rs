@@ -2,7 +2,9 @@
 //! gestures and the messages exchanged with the service.
 
 pub mod action;
+pub mod battery;
 pub mod config;
+pub mod edit;
 pub mod engine;
 pub mod held;
 pub mod keys;
