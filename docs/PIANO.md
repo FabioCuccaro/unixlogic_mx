@@ -1,0 +1,153 @@
+# Piano di sviluppo
+
+Obiettivo: gestire su Omarchy un MX Master 3S via Bluetooth come con Logi Options+, con un'interfaccia fluida e integrata nel desktop.
+
+Studio completo: [UnixLogic MX: progetto e fattibilità](https://claude.ai/artifact/SqUs7qcbLL93C1mi3dxH4s) (documento privato di Fabio).
+
+## Requisiti
+
+Dallo screenshot di Options+:
+
+- azione a scelta per rotellina, pulsante superiore, avanti, indietro, pollice e rotella del pollice;
+- gesti: tenere premuto un pulsante e muovere in quattro direzioni;
+- DPI, rotella a scatti o libera, SmartShift, direzione di scorrimento;
+- profili diversi per applicazione;
+- batteria, Easy-Switch.
+
+Dalla prova di Mouse Master, che a Fabio non è bastato:
+
+- finestra senza lag;
+- stato **in carica** visibile, non solo la percentuale;
+- disegno del mouse sempre visibile.
+
+Fuori ambito: Flow, tastiere, altre marche, macOS e Windows.
+
+## Architettura
+
+```text
+ Widget barra (QML)   Finestra (Qt 6/QML)   Riga di comando
+          \                  |                  /
+           +---- socket locale, righe JSON ----+
+                             |
+              unixlogicd (Rust, systemd --user)
+               /             |              \
+     mouse (hidraw)   finestra attiva    uinput, comandi
+                        (Hyprland)
+```
+
+| Parte | Scelta |
+| --- | --- |
+| Servizio e riga di comando | Rust, workspace Cargo |
+| Protocollo | `openlogi-hidpp` (0BSD), da confermare in fase 1; in alternativa un modulo nostro |
+| Configurazione | TOML in `~/.config/unixlogic/config.toml`, con `serde` e `toml` |
+| Messaggi | JSON con `serde_json`, socket in `$XDG_RUNTIME_DIR` con permessi `0600` |
+| Widget | plugin di Omarchy (versione 4 o successiva) |
+| Finestra | Qt 6/QML in un processo separato, senza motore web |
+
+```text
+crates/hid/      comunicazione con il mouse
+crates/core/     gesti, profili, configurazione: nessun accesso all'hardware
+crates/daemon/   unixlogicd
+crates/cli/      unixlogicctl
+app/             finestra
+plugin/          widget per Omarchy
+packaging/       udev, systemd, AUR
+```
+
+Regole:
+
+- Il servizio è l'unico a parlare con il mouse.
+- `core` non dipende dall'hardware, così gesti e profili si provano con test automatici.
+- Il mouse si legge a eventi: niente attese fisse in un ciclo. Gli eventi ricevuti durante una richiesta si mettono in coda.
+- Ogni azione gestisce pressione **e** rilascio, così tenendo premuto "avanti" il volume continua a salire.
+- Le impostazioni si riapplicano a ogni riconnessione, perché il mouse le dimentica quando dorme.
+- Ciò che dipende da Hyprland o Omarchy sta in un solo modulo.
+
+### Cosa riusare da omarchy-logi
+
+| File | Uso |
+| --- | --- |
+| `udev/60-omarchy-logi.rules` | da adattare; il numero deve restare sotto 73 |
+| `src/hyprland.rs` | lettura della finestra attiva |
+| `src/hidpp.rs` | solo i comandi delle singole funzioni, come riferimento |
+| `src/cids.rs` | nomi dei pulsanti |
+| `BarWidget.qml`, `manifest.json` | struttura del plugin |
+
+Da non riprendere: ciclo degli eventi, parser JSON e TOML scritti a mano, invio dei tasti.
+
+## Fasi
+
+Stato: `da fare`, `in corso`, `fatta`.
+
+### Fase 1. Prova sul mouse reale (da fare)
+
+Richiede il computer di Fabio. Un programma da terminale, `unixlogic-probe`, che:
+
+1. trova il 3S ed elenca funzioni e pulsanti;
+2. legge batteria, stato di carica e DPI;
+3. cattura il pollice e stampa pressione, rilascio e movimenti;
+4. restituisce il pulsante all'uscita.
+
+Fatta quando:
+
+- [ ] i valori in `PROTOCOLLO.md` sono confermati o corretti;
+- [ ] lo stato cambia collegando e scollegando il cavo di ricarica;
+- [ ] la cattura riprende dopo una sospensione del mouse e dopo spegnimento e riaccensione;
+- [ ] dopo Ctrl+C il pulsante torna normale;
+- [ ] è deciso se usare `openlogi-hidpp`, con il motivo scritto qui.
+
+Annotare anche versione di Omarchy, di Hyprland e del kernel, e la scheda grafica.
+
+### Fase 2. Servizio (da fare)
+
+Configurazione, azioni, gesti, rotelle, DPI, SmartShift, `unixlogicctl`, unità systemd e regola udev.
+
+Azioni: tasto o combinazione, comando, volume, multimedia, workspace, menu di Omarchy, nessuna, predefinita.
+
+Fatta quando:
+
+- [ ] avanti e indietro regolano il volume, anche tenuti premuti;
+- [ ] pollice con movimento a sinistra e a destra cambia workspace;
+- [ ] un file di configurazione errato dà un messaggio chiaro e resta attiva l'ultima configurazione valida;
+- [ ] fermando il servizio il mouse torna come prima;
+- [ ] gesti, profili e configurazione hanno test automatici.
+
+### Fase 3. Profili e widget (da fare)
+
+Cambio profilo in base alla finestra attiva e widget nella barra con batteria, carica, profilo e DPI.
+
+Fatta quando:
+
+- [ ] il profilo cambia passando da un'applicazione all'altra;
+- [ ] il widget mostra quando il mouse è in carica;
+- [ ] il widget segnala se il servizio è fermo o il mouse è scollegato;
+- [ ] il widget segue il tema attivo.
+
+### Fase 4. Finestra (da fare)
+
+Pagine Pulsanti, Puntamento, Scorrimento, Easy-Switch e Impostazioni; disegno del mouse originale in SVG con le azioni accanto ai pulsanti; colori dal `colors.toml` del tema.
+
+Fatta quando:
+
+- [ ] si apre e si usa senza lag sul computer di Fabio;
+- [ ] il disegno del mouse è sempre visibile;
+- [ ] ogni modifica vale subito e si può annullare;
+- [ ] tutto si raggiunge da tastiera.
+
+### Fase 5. Distribuzione (da fare)
+
+Pacchetto AUR, plugin installabile con `omarchy plugin add`, guida all'uso e alla disinstallazione.
+
+## Chi fa cosa
+
+| Lavoro | Dove |
+| --- | --- |
+| Fase 1 e ogni prova con mouse, barra o finestra | Claude Code sul computer di Fabio |
+| `crates/core`, test, revisione, documentazione | anche una sessione senza accesso al mouse |
+
+Una fase ha un solo responsabile alla volta. La fase 2 parte dopo l'esito della fase 1; il lavoro su `crates/core` può procedere in parallelo su un proprio branch.
+
+## Da decidere
+
+- [ ] Licenza del progetto. Consigliata: MIT.
+- [ ] Versione di Omarchy installata: il widget richiede la 4 o successiva.
