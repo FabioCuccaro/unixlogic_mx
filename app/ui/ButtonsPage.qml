@@ -39,11 +39,16 @@ Item {
 
         // Fits the space left by the labels on both sides.
         readonly property real drawingWidth: Math.min(360, width - 2 * 172 - 24, (height - 110) * 0.75)
+        // The lines to the drawing must not cross each other or another control.
         readonly property var places: ({
-          middle: { right: true, slot: 0.233 }, top: { right: true, slot: 0.40 },
-          thumbwheel: { right: false, slot: 0.40 }, forward: { right: false, slot: 0.56 },
-          back: { right: false, slot: 0.72 }, thumb: { right: false, slot: 0.88 }
+          middle: { right: true, row: 0 }, top: { right: true, row: 1 }, thumbwheel: { right: true, row: 2 },
+          forward: { right: false, row: 0 }, back: { right: false, row: 1 }, thumb: { right: false, row: 2 }
         })
+        function rowY(place) {
+          // Rows are at least as far apart as a label is high.
+          const step = Math.max(62, drawing.height * (place.right ? 0.2 : 0.16))
+          return drawing.y + drawing.height * (place.right ? 0.22 : 0.34) + place.row * step
+        }
 
         MouseDrawing {
           id: drawing
@@ -53,6 +58,7 @@ Item {
           height: implicitHeight
           x: (stage.width - width) / 2
           y: Math.max(16, (stage.height - 50 - height) / 2)
+          marked: [root.app.selected]
         }
         Repeater {
           model: Actions.CONTROLS
@@ -61,15 +67,19 @@ Item {
             required property var modelData
             readonly property var place: stage.places[modelData.key]
             readonly property bool current: root.app.selected === modelData.key
-            readonly property point target: Qt.point(drawing.x + drawing.center(modelData.key).x, drawing.y + drawing.center(modelData.key).y)
-            // On the left the labels keep a distance of at least their height.
-            readonly property real middle: drawing.y + drawing.height * place.slot
+            // The side of the control that faces its label.
+            readonly property point target: {
+              const center = drawing.center(modelData.key)
+              const side = (drawing.places[modelData.key].width / 2 + 3) * drawing.unit
+              return Qt.point(drawing.x + center.x + (place.right ? side : -side), drawing.y + center.y)
+            }
+            readonly property real middle: stage.rowY(place)
             readonly property real edge: place.right ? label.x : label.x + label.width
             anchors.fill: parent
             Shape {
               preferredRendererType: Shape.CurveRenderer
               ShapePath {
-                strokeColor: root.theme.quiet
+                strokeColor: entry.current ? root.theme.accent : root.theme.mix(root.theme.background, root.theme.foreground, 0.42)
                 strokeWidth: 1.25
                 fillColor: "transparent"
                 startX: entry.edge
@@ -79,13 +89,12 @@ Item {
               }
             }
             Rectangle {
-              x: entry.target.x - 7
-              y: entry.target.y - 7
-              width: 14
-              height: 14
-              radius: 7
-              color: entry.current ? root.theme.accent : root.theme.background
-              border { width: 2; color: root.theme.foreground }
+              x: entry.target.x - 3
+              y: entry.target.y - 3
+              width: 6
+              height: 6
+              radius: 3
+              color: entry.current ? root.theme.accent : root.theme.quiet
             }
             Control {
               id: label
