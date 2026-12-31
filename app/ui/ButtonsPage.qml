@@ -58,6 +58,7 @@ Item {
           height: implicitHeight
           x: (stage.width - width) / 2
           y: Math.max(16, (stage.height - 50 - height) / 2)
+          marked: [root.app.selected]
         }
         Repeater {
           model: Actions.CONTROLS
@@ -66,14 +67,19 @@ Item {
             required property var modelData
             readonly property var place: stage.places[modelData.key]
             readonly property bool current: root.app.selected === modelData.key
-            readonly property point target: Qt.point(drawing.x + drawing.center(modelData.key).x, drawing.y + drawing.center(modelData.key).y)
+            // The side of the control that faces its label.
+            readonly property point target: {
+              const center = drawing.center(modelData.key)
+              const side = (drawing.places[modelData.key].width / 2 + 3) * drawing.unit
+              return Qt.point(drawing.x + center.x + (place.right ? side : -side), drawing.y + center.y)
+            }
             readonly property real middle: stage.rowY(place)
             readonly property real edge: place.right ? label.x : label.x + label.width
             anchors.fill: parent
             Shape {
               preferredRendererType: Shape.CurveRenderer
               ShapePath {
-                strokeColor: root.theme.quiet
+                strokeColor: entry.current ? root.theme.accent : root.theme.mix(root.theme.background, root.theme.foreground, 0.42)
                 strokeWidth: 1.25
                 fillColor: "transparent"
                 startX: entry.edge
@@ -83,13 +89,12 @@ Item {
               }
             }
             Rectangle {
-              x: entry.target.x - 7
-              y: entry.target.y - 7
-              width: 14
-              height: 14
-              radius: 7
-              color: entry.current ? root.theme.accent : root.theme.background
-              border { width: 2; color: root.theme.foreground }
+              x: entry.target.x - 3
+              y: entry.target.y - 3
+              width: 6
+              height: 6
+              radius: 3
+              color: entry.current ? root.theme.accent : root.theme.quiet
             }
             Control {
               id: label

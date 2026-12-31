@@ -72,34 +72,30 @@ Comportamento:
 
 ## Disegno del mouse
 
-[`interfaccia/mouse.svg`](interfaccia/mouse.svg) è un disegno originale con le proporzioni dell'MX Master 3S; non contiene immagini o loghi Logitech. `QSvgRenderer` di Qt 6.12.1 lo disegna correttamente, sfocature e maschere comprese; altre versioni di Qt non sono state provate.
+[`interfaccia/mouse.svg`](interfaccia/mouse.svg) è un disegno a linee, piatto e monocromo, scelto da Fabio il 31 dicembre 2026. È originale: segue le proporzioni dell'MX Master 3S ma non contiene immagini o loghi Logitech. La finestra e il pannello ne usano una copia (`app/ui/` e `plugin/`).
 
-Solo cinque tinte seguono il tema. Nel file hanno i valori di Tokyo Night e vanno sostituite prima di caricarlo:
+Tutti i colori seguono il tema. Nel file hanno i valori di Tokyo Night e vanno sostituiti prima di caricarlo:
 
-| Nel file | Miscela di `fg` su `bg` |
-| --- | --- |
-| `#363949` | 17% |
-| `#45485c` | 26% |
-| `#474a5e` | 27% |
-| `#565a71` | 36% |
-| `#777d9a` | 56% |
+| Nel file | Uso | Miscela di `fg` su `bg` |
+| --- | --- | --- |
+| `#262734` | interno | 7% |
+| `#7e84a2` | linee sottili | 60% |
+| `#acb5dc` | contorno e comandi | 88% |
 
-Luci, ombre e rotelle metalliche restano uguali in ogni tema. Con un tema chiaro si sostituisce anche `opacity="1"`, presente sulle ombre, con `opacity="0.34"`.
+Ogni comando è un gruppo con il suo nome (`middle`, `top`, `thumbwheel`, `forward`, `back`, `thumb`). Quello scelto ha le linee in `accent` e l'interno in una miscela di `accent` al 35%.
 
-Le altre immagini di questa pagina mostrano la prima versione del disegno.
-
-Le sfocature costano: conviene disegnarlo una volta in un'immagine e rifarlo solo quando cambiano tema o dimensione.
+Le altre immagini di questa pagina mostrano il primo disegno, con ombre e rilievi.
 
 Centro dei comandi nel riquadro di 360 × 480:
 
 | Comando | x | y |
 | --- | --- | --- |
-| Rotellina | 214 | 112 |
-| Pulsante superiore | 214 | 192 |
-| Rotella del pollice | 119 | 226 |
-| Avanti | 93 | 276 |
-| Indietro | 81 | 312 |
-| Pollice | 74 | 372 |
+| Rotellina | 243 | 115 |
+| Pulsante superiore | 243 | 215 |
+| Rotella del pollice | 150 | 236 |
+| Avanti | 112 | 225 |
+| Indietro | 118 | 280 |
+| Pollice | 59 | 288 |
 
 ## Da rifinire
 

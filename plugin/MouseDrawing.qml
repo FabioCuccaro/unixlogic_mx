@@ -4,8 +4,7 @@ import qs.Commons
 import qs.Commons as Commons
 
 // The original drawing, a copy of docs/interfaccia/mouse.svg, in the colors of
-// the theme. The blurs are costly, so it is drawn once and kept as an image
-// until the theme or the size changes.
+// the theme. Kept as an image until the theme or the size changes.
 Image {
   id: root
 
@@ -14,9 +13,8 @@ Image {
 
   // Tints in the file, as a percentage from the background to the foreground.
   readonly property var tints: ({
-    "#363949": 17, "#45485c": 26, "#474a5e": 27, "#565a71": 36, "#777d9a": 56
+    "#262734": 7, "#7e84a2": 60, "#acb5dc": 88
   })
-  readonly property bool light: background.hslLightness > foreground.hslLightness
 
   function tint(percent) {
     const color = Util.mix(background, foreground, percent / 100)
@@ -25,8 +23,7 @@ Image {
   }
 
   function themed(svg) {
-    const colored = svg.replace(/#[0-9a-f]{6}/g, color => color in tints ? tint(tints[color]) : color)
-    return light ? colored.replace(/opacity="1"/g, 'opacity="0.34"') : colored
+    return svg.replace(/#[0-9a-f]{6}/g, color => color in tints ? tint(tints[color]) : color)
   }
 
   FileView {
