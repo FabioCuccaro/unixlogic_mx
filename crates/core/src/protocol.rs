@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "command", rename_all = "kebab-case")]
 pub enum Request {
     Status,
@@ -17,6 +17,20 @@ pub enum Request {
     /// Changes how the wheel turns, in the file too.
     SetWheel {
         mode: Wheel,
+    },
+    /// Answers with the configuration file as data.
+    Config,
+    /// Changes one entry of the file, keeping its comments.
+    Set {
+        /// `None` for the base settings.
+        #[serde(default)]
+        profile: Option<String>,
+        /// For example `["buttons", "thumb"]`. Empty for the whole profile,
+        /// which can only be removed.
+        path: Vec<String>,
+        /// `None` removes the entry.
+        #[serde(default)]
+        value: Option<toml::Value>,
     },
 }
 
@@ -46,12 +60,19 @@ impl std::str::FromStr for Wheel {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "result", rename_all = "kebab-case")]
 pub enum Response {
     Status(Status),
+    Config {
+        /// Where the file is, for the user to read.
+        file: String,
+        config: toml::Table,
+    },
     Done,
-    Error { message: String },
+    Error {
+        message: String,
+    },
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -117,6 +138,27 @@ impl DpiRange {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_change_travels_as_json() {
+        let line = r#"{"command":"set","path":["buttons","thumb"],"value":{"click":"menu"}}"#;
+        let Request::Set {
+            profile,
+            path,
+            value,
+        } = serde_json::from_str(line).unwrap()
+        else {
+            panic!("not a change");
+        };
+        assert_eq!((profile, path.len()), (None, 2));
+        assert_eq!(value.unwrap()["click"].as_str(), Some("menu"));
+
+        let line = r#"{"command":"set","profile":"web","path":["pointer","dpi"],"value":1600}"#;
+        let Request::Set { value, .. } = serde_json::from_str(line).unwrap() else {
+            panic!("not a change");
+        };
+        assert_eq!(value.unwrap().as_integer(), Some(1600));
+    }
 
     #[test]
     fn the_range_has_steps() {

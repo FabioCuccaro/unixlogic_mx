@@ -108,10 +108,11 @@ fn answer(line: &str, calls: &Sender<Call>) -> (Response, Option<mpsc::Receiver<
         Err(cause) => return error(format!("richiesta non valida: {cause}")),
     };
     let (reply, responses) = mpsc::channel();
+    let watch = request == Request::Watch;
     if calls.send_blocking(Call { request, reply }).is_ok()
         && let Ok(first) = responses.recv()
     {
-        return (first, (request == Request::Watch).then_some(responses));
+        return (first, watch.then_some(responses));
     }
     error("il servizio si sta fermando".into())
 }

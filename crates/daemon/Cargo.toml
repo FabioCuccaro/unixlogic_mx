@@ -13,5 +13,6 @@ ctrlc.workspace = true
 evdev.workspace = true
 futures.workspace = true
 serde_json.workspace = true
+toml.workspace = true
 unixlogic-core.workspace = true
 unixlogic-hid.workspace = true
