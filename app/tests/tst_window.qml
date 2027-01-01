@@ -50,6 +50,17 @@ Item {
       }
       return null
     }
+    // The visible text field with this name.
+    function field(name, item) {
+      item = item || main
+      if (!item.visible) return null
+      if (item.focusInput !== undefined && item.name === name) return item
+      for (const child of item.children) {
+        const found = field(name, child)
+        if (found) return found
+      }
+      return null
+    }
     function press(name) {
       // Lets the last change settle, as a hand would.
       wait(50)
@@ -162,6 +173,71 @@ Item {
       verify(!find("Ghostty"))
     }
 
+    function test_actions_with_a_value_data() {
+      return [
+        { tag: "key", name: "Tasto o combinazione", text: "ctrl+t", saved: "key:ctrl+t" },
+        { tag: "command", name: "Esegui comando", text: "foot", saved: "command:foot" },
+        { tag: "workspace", name: "Vai al workspace", text: "3", saved: "workspace:3" },
+        { tag: "menu", name: "Pagina del menu", text: "system", saved: "menu:system" }
+      ]
+    }
+    function test_actions_with_a_value(data) {
+      press("Avanti: Alza volume")
+      // Clicked without the mouse, as the line may be below the fold.
+      find(data.name).clicked()
+      // A hidden field would take the keys all the same.
+      verify(field(data.name), "the field is open")
+      wait(50)
+      const at = field(data.name).mapToItem(main, 0, 0)
+      verify(at.y + field(data.name).height < find("Annulla").mapToItem(main, 0, 0).y, "the field is in view")
+      type(data.text)
+      keyClick(Qt.Key_Return)
+      compare(service.config.buttons.forward, data.saved)
+      verify(find(data.name + ": " + data.text))
+    }
+
+    function test_the_pages_do_not_move() {
+      scene.width = 640
+      const before = find("Easy-Switch").mapToItem(scene, 0, 0).y
+      for (const page of main.pages) {
+        main.page = page.key
+        waitForRendering(scene)
+        compare(find("Easy-Switch").mapToItem(scene, 0, 0).y, before)
+      }
+    }
+
+    function test_the_first_page_leads_to_the_others() {
+      main.page = "home"
+      press("Indietro: Abbassa volume")
+      compare(main.page + " " + main.selected, "buttons back")
+      press("Panoramica")
+      press("Apri Scorrimento")
+      compare(main.page, "scroll")
+      press("Panoramica")
+      press("Profilo Chromium")
+      compare(main.page + " " + main.profile, "buttons chromium")
+      // The first page is about every application.
+      press("Panoramica")
+      compare(main.profile, "")
+      verify(find("Avanti: Alza volume"))
+    }
+
+    function test_a_speed_of_its_own() {
+      main.page = "home"
+      press("800 DPI")
+      compare(service.config.pointer.dpi, 800)
+      service.set("", ["pointer", "dpi"], 2400)
+      verify(find("2400 DPI").checked)
+      verify(find("800 DPI"))
+    }
+
+    function test_differences_of_a_profile() {
+      compare(main.differences("chromium"), 2)
+      service.set("chromium", ["pointer", "dpi"], 1600)
+      compare(main.differences("chromium"), 3)
+      compare(main.differences(""), 0)
+    }
+
     function test_the_default_action_has_one_name() {
       press("Avanti: Alza volume")
       verify(find("Avanti (predefinita)"))
@@ -196,7 +272,7 @@ Item {
       item.forceActiveFocus()
       keyClick(Qt.Key_Space)
       compare(main.page, "pointer")
-      press("1600")
+      press("1600 DPI")
       compare(service.config.pointer.dpi, 1600)
     }
 

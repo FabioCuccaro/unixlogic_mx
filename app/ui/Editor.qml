@@ -78,6 +78,11 @@ Item {
     width: parent.width + 5
     clip: true
     contentHeight: column.height + 10
+    // Scrolls down to an entry that opened below the edge.
+    function reveal(item) {
+      const end = column.y + item.y + item.height + 5
+      if (end > contentY + height) contentY = end - height
+    }
     boundsBehavior: Flickable.StopAtBounds
     Column {
       id: column
@@ -108,13 +113,11 @@ Item {
               readonly property string action: root.gestures ? root.value[cell.modelData] || "none" : "none"
               name: visible ? Actions.DIRECTIONS.find(entry => entry.key === cell.modelData).name + ": " + Actions.name(action) : ""
               onClicked: root.direction = cell.modelData
-              Raised {
+              Surface {
                 anchors.fill: parent
                 theme: root.theme
-                radius: 7
-                depth: 3
-                upper: root.theme.buttonTop
-                lower: root.theme.buttonBottom
+                radius: 12
+                color: root.theme.button
                 outline: parent.checked ? root.theme.accent : "transparent"
               }
               Icon {
@@ -183,8 +186,10 @@ Item {
           id: typed
           required property var modelData
           readonly property bool active: Actions.kind(root.current) === modelData.kind
-          readonly property bool open: root.pending === modelData
+          // Not the same object: the list hands out copies.
+          readonly property bool open: root.pending !== null && root.pending.kind === modelData.kind
           width: column.width
+          onHeightChanged: if (open) list.reveal(typed)
           Choice {
             theme: root.theme
             width: parent.width

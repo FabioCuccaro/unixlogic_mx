@@ -1,7 +1,7 @@
 import QtQuick
 
 // One choice out of a few. `options` is a list of { value, name }.
-Sunken {
+Well {
   id: root
   property var options: []
   property var value
@@ -26,23 +26,23 @@ Sunken {
         role: Accessible.RadioButton
         checked: root.value === modelData.value
         width: root.stretch ? (root.width - 6 - 2 * (root.options.length - 1)) / root.options.length
-                            : text.implicitWidth + 28
+                            : metrics.width + 28
         height: 42
         onClicked: root.picked(modelData.value)
-        Raised {
-          visible: option.checked
+        Surface {
           anchors.fill: parent
           theme: root.theme
-          radius: 7
-          depth: 3
-          upper: Qt.lighter(root.theme.accent, 1.12)
-          lower: Qt.darker(root.theme.accent, 1.08)
+          radius: 11
+          color: option.checked ? root.theme.accent : option.hovered ? root.theme.button : "transparent"
         }
+        // The width of the strong text, so that choosing moves nothing.
+        TextMetrics { id: metrics; font { family: root.theme.font; pixelSize: 14; bold: true } text: option.name }
         Label {
           id: text
           anchors.centerIn: parent
           theme: root.theme
           text: option.name
+          strong: option.checked
           color: option.checked ? root.theme.overAccent : root.theme.foreground
         }
       }

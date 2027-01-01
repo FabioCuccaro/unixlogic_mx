@@ -1,20 +1,17 @@
 import QtQuick
 
-// The pages: a column with names, or a row of icons in a narrow window.
-Item {
+// The pages as icons: a column, or a row in a narrow window.
+Rectangle {
   id: root
   required property var app
   readonly property var theme: app.theme
-  Rectangle {
-    visible: root.app.narrow
-    anchors.fill: parent
-    color: root.theme.cardBottom
-  }
+  color: theme.side
   Grid {
-    x: 12
-    y: root.app.narrow ? 4 : 20
-    columns: root.app.narrow ? 5 : 1
-    spacing: 4
+    id: grid
+    x: root.app.narrow ? 12 : 16
+    y: root.app.narrow ? 0 : 16
+    columns: root.app.narrow ? root.app.pages.length : 1
+    spacing: root.app.narrow ? 4 : 8
     Repeater {
       model: root.app.pages
       Control {
@@ -24,32 +21,32 @@ Item {
         name: modelData.name
         role: Accessible.PageTab
         checked: root.app.page === modelData.key
-        width: root.app.narrow ? (root.width - 24 - 16) / 5 : 176
-        height: 44
+        width: root.app.narrow ? (root.width - 24 - 4 * (root.app.pages.length - 1)) / root.app.pages.length : 48
+        height: root.app.narrow ? 44 : 48
+        focusRadius: 14
         onClicked: root.app.page = modelData.key
-        Raised {
-          visible: item.checked
+        Surface {
           anchors.fill: parent
           theme: root.theme
-          radius: 8
-          depth: 3
-          upper: Qt.lighter(root.theme.accent, 1.12)
-          lower: Qt.darker(root.theme.accent, 1.08)
+          radius: 14
+          color: item.checked ? root.theme.accent : item.hovered ? root.theme.button : "transparent"
         }
         Icon {
-          x: root.app.narrow ? (parent.width - width) / 2 : 12
-          anchors.verticalCenter: parent.verticalCenter
+          anchors.centerIn: parent
           name: item.modelData.key
           color: item.checked ? root.theme.overAccent : root.theme.foreground
         }
-        Label {
-          visible: !root.app.narrow
-          x: 44
+        // The name, as the column only has room for the icon.
+        Surface {
+          visible: !root.app.narrow && !item.checked && (item.hovered || item.framed)
+          x: parent.width + 14
           anchors.verticalCenter: parent.verticalCenter
+          width: tip.implicitWidth + 24
+          height: 36
           theme: root.theme
-          text: item.name
-          strong: item.checked
-          color: item.checked ? root.theme.overAccent : root.theme.foreground
+          radius: 10
+          color: root.theme.foreground
+          Label { id: tip; anchors.centerIn: parent; theme: root.theme; text: item.name; color: root.theme.background; strong: true }
         }
       }
     }

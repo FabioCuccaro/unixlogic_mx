@@ -3,7 +3,6 @@ import QtQuick
 // Only shows the position in use: the service cannot switch computer yet.
 FormPage {
   id: root
-  title: "Easy-Switch"
   readonly property int current: app.mouse && app.mouse.host ? app.mouse.host : 0
   caption: current ? "Collegato via Bluetooth al computer " + current : "Posizione sconosciuta"
 
@@ -16,7 +15,7 @@ FormPage {
   }
   Repeater {
     model: 3
-    Raised {
+    Surface {
       id: host
       required property int index
       readonly property bool current: root.current === index + 1
