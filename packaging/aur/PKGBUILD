@@ -7,7 +7,8 @@ arch=('x86_64')
 url='https://github.com/FabioCuccaro/unixlogic_mx'
 license=('MIT')
 depends=('gcc-libs' 'glibc' 'systemd')
-makedepends=('git' 'rust>=1:1.100')
+# No version: rustup provides cargo without one. Cargo.toml asks for the right one.
+makedepends=('git' 'cargo')
 optdepends=('hyprland: a profile for each application, workspace actions'
             'libnotify: battery notifications')
 install=$pkgname.install
