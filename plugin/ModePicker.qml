@@ -1,8 +1,7 @@
 import QtQuick
 import qs.Commons
-import qs.Commons as Commons
 
-// One choice among a few, sunk into the panel with the chosen one raised.
+// One choice among a few, one above the other, in a bed that shows the panel.
 Rectangle {
   id: root
 
@@ -12,18 +11,15 @@ Rectangle {
 
   readonly property int inset: Style.space(3)
 
-  Relief { id: relief }
+  Tones { id: tones }
 
-  implicitWidth: row.implicitWidth + inset * 2
-  implicitHeight: row.implicitHeight + inset * 2
-  radius: Style.space(9)
-  color: relief.sunken
-  border.width: 1
-  border.color: relief.highlight
+  implicitHeight: column.implicitHeight + inset * 2
+  radius: Style.space(12)
+  color: tones.background
 
-  Row {
-    id: row
-    anchors.centerIn: parent
+  Column {
+    id: column
+    anchors { left: parent.left; right: parent.right; top: parent.top; margins: root.inset }
 
     Repeater {
       model: root.options
@@ -33,29 +29,20 @@ Rectangle {
         required property var modelData
         readonly property bool chosen: modelData.value === root.value
 
-        implicitWidth: label.implicitWidth + Style.space(22)
-        implicitHeight: label.implicitHeight + Style.space(14)
-        radius: Style.space(7)
-        color: area.containsMouse ? Util.alpha(relief.foreground, 0.08) : "transparent"
-
-        Rectangle {
-          anchors.fill: parent
-          visible: choice.chosen
-          radius: parent.radius
-          gradient: Gradient {
-            GradientStop { position: 0; color: Qt.lighter(Commons.Color.accent, 1.12) }
-            GradientStop { position: 1; color: Qt.darker(Commons.Color.accent, 1.1) }
-          }
-        }
+        width: column.width
+        implicitHeight: label.implicitHeight + Style.space(12)
+        radius: Style.space(9)
+        color: chosen ? tones.accent : area.containsMouse ? tones.button : "transparent"
 
         Text {
           id: label
           anchors.centerIn: parent
           textFormat: Text.PlainText
           text: choice.modelData.label
-          color: choice.chosen ? Commons.Color.background : relief.foreground
+          color: choice.chosen ? tones.overAccent : tones.foreground
           font.family: Style.font.family
           font.pixelSize: Style.font.body
+          font.bold: choice.chosen
         }
 
         MouseArea {
