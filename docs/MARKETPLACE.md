@@ -1,6 +1,6 @@
 # Pubblicazione sul catalogo di Omarchy
 
-Cosa serve per pubblicare UnixLogic MX su [plugins.omarchy.org](https://plugins.omarchy.org/). Aggiornato il 1° gennaio 2027 con il branch `fase-5-inglese`. **Nulla è stato inviato:** la pubblicazione parte solo quando Fabio lo chiede.
+Cosa serve per pubblicare UnixLogic MX su [plugins.omarchy.org](https://plugins.omarchy.org/). Aggiornato il 1° gennaio 2027 dopo la prova del pacchetto 0.1.0. **Nulla è stato inviato:** la pubblicazione parte solo quando Fabio lo chiede.
 
 Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](https://plugins.omarchy.org/develop.html), [SUBMISSION.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SUBMISSION.md), [SECURITY.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SECURITY.md) e l'esperienza di [OmArcade](https://github.com/FabioCuccaro/omarcade/blob/main/docs/marketplace.md), approvato il 4 dicembre 2026.
 
@@ -17,20 +17,20 @@ Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](
 | Compatibilità con Omarchy 4.5 e successive | ✅ nessuna segnalazione dal controllo del catalogo |
 | Finestra senza un secondo processo Quickshell | ✅ è il `panel` del plugin |
 | Controllo di sicurezza | ✅ nessun errore; richiede la revisione di un maintainer (vedi sotto) |
-| Pacchetto del servizio | 🟡 `packaging/aur` si costruisce; manca il tag `v0.1.0`, e non è su AUR |
+| Pacchetto del servizio | ✅ 0.1.0 installato, rimosso e reinstallato sul computer di Fabio; non è su AUR |
 | Finestra e messaggi del servizio in inglese | ✅ in inglese e in italiano, secondo la lingua di Omarchy; il registro del servizio è solo in inglese |
-| Prova pulita sul computer di Fabio | ❌ |
+| Prova pulita sul computer di Fabio | 🟡 riuscita seguendo il README, senza Solaar ([PROVE.md](PROVE.md)); mancano due prove, qui sotto |
 
 ## Da fare prima dell'invio
 
-1. **Tag.** Il pacchetto scarica `v0.1.0`: finché il tag non esiste su GitHub, `makepkg` fallisce. Va creato su `main` dopo l'ultima modifica della versione.
-2. **Prova pulita.** Seguire il README su Omarchy, dopo aver tolto la copia attuale: plugin, programmi in `~/.local/bin` e unità in `~/.config/systemd/user`. Provare barra orizzontale, verticale e trasparente, tema chiaro e scuro, servizio assente, regola udev senza Solaar e rimozione completa.
-3. **Fluidità.** La finestra ora condivide il processo della barra: va giudicata di nuovo da Fabio.
-4. **AUR.** Serve un account AUR di Fabio. Si pubblicano `PKGBUILD`, `unixlogic-mx.install` e `.SRCINFO`, creato con `makepkg --printsrcinfo`. Poi il README può usare `omarchy pkg aur add unixlogic-mx`.
+1. **Due prove sul computer di Fabio.** Il permesso di `/dev/uinput` dopo un riavvio senza Solaar: se manca, chi installa il pacchetto perde tasti e volume al primo riavvio. Poi la notifica di batteria scarica, che si può provare solo quando il mouse scende al 15%.
+2. **AUR, facoltativo.** Serve un account AUR di Fabio. Si pubblicano `PKGBUILD`, `unixlogic-mx.install` e `.SRCINFO`, creato con `makepkg --printsrcinfo`. Poi il README può usare `omarchy pkg aur add unixlogic-mx`. Senza AUR resta l'installazione con `makepkg`, già provata.
+
+Il pacchetto scarica il tag della sua versione. Se cambia il codice del servizio serve un tag nuovo, con lo stesso numero in `Cargo.toml`, `manifest.json` e `PKGBUILD`; per la sola barra o la finestra non serve, perché il plugin si installa da `main`.
 
 ## Controllo di sicurezza
 
-Le regole del catalogo, eseguite in locale sul branch `fase-5-pubblicazione`, danno `review-required`: nessun errore e quattro segnalazioni. Sono `service-management` (`systemctl`), `privilege` (`sudo`), `package-manager` (`pacman`, `makepkg`) e `remote-build` (il README clona questa stessa repository e la compila). Non bloccano, ma un maintainer deve approvare a mano: le hanno anche altri plugin per mouse già approvati.
+Le regole del catalogo, eseguite in locale su `main` il 1° gennaio 2027, danno `review-required`: nessun errore e quattro segnalazioni. Sono `service-management` (`systemctl`), `privilege` (`sudo`), `package-manager` (`pacman`, `makepkg`) e `remote-build` (il README clona questa stessa repository e la compila). Non bloccano, ma un maintainer deve approvare a mano: le hanno anche altri plugin per mouse già approvati.
 
 Lezioni da OmArcade, che ha avuto tre giri di correzioni:
 
