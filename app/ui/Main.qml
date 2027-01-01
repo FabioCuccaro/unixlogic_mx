@@ -16,7 +16,7 @@ FocusScope {
   // name to show, which may be empty.
   property var applications: []
 
-  property string page: "home"
+  property string page: "buttons"
   // Empty for the settings of every application.
   property string profile: ""
   property string selected: "thumb"
@@ -25,9 +25,8 @@ FocusScope {
   property var kept: ({})
 
   readonly property bool narrow: width < 1080
-  readonly property var pages: ["home", "buttons", "pointer", "scroll", "hosts", "settings"]
+  readonly property var pages: ["buttons", "settings"]
     .map(key => ({ key: key, name: t("page." + key) }))
-  readonly property bool perApp: page === "buttons" || page === "pointer" || page === "scroll"
   readonly property var config: service.config || ({})
   readonly property var profiles: Object.keys(config.profiles || {})
   readonly property var status: service.online ? service.status : null
@@ -52,8 +51,6 @@ FocusScope {
     return mouse && mouse.wheel ? mouse.wheel : "smartshift"
   }
 
-  // The first page sums up the settings of every application.
-  onPageChanged: if (page === "home") profile = ""
   onProfilesChanged: if (profile !== "" && profiles.indexOf(profile) < 0) profile = ""
 
   function lookup(from, path) {
@@ -214,7 +211,7 @@ FocusScope {
     z: 2
     app: root
     y: root.narrow ? notice.y + notice.height : 0
-    width: root.narrow ? parent.width : 80
+    width: root.narrow ? parent.width : 100
     height: root.narrow ? 56 : parent.height - y
   }
   Loader {
@@ -225,8 +222,7 @@ FocusScope {
       right: parent.right
       bottom: parent.bottom
     }
-    sourceComponent: ({ home: homePage, buttons: buttonsPage, pointer: pointerPage, scroll: scrollPage,
-                        hosts: hostsPage, settings: settingsPage })[root.page]
+    sourceComponent: root.page === "buttons" ? buttonsPage : settingsPage
   }
   AddProfile {
     id: addition
@@ -234,10 +230,6 @@ FocusScope {
     app: root
     anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
   }
-  Component { id: homePage; HomePage { app: root } }
   Component { id: buttonsPage; ButtonsPage { app: root } }
-  Component { id: pointerPage; PointerPage { app: root } }
-  Component { id: scrollPage; ScrollPage { app: root } }
-  Component { id: hostsPage; HostsPage { app: root } }
   Component { id: settingsPage; SettingsPage { app: root } }
 }

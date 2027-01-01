@@ -5,7 +5,6 @@ Item {
   id: root
   required property var app
   readonly property var theme: app.theme
-  readonly property bool home: app.page === "home"
   // The user wants a new profile; `x` is where the button is.
   signal adding(real x)
   // The same on every page, so that the pages do not move under the pointer.
@@ -19,34 +18,20 @@ Item {
     width: Math.min(implicitWidth, (root.app.narrow ? battery.x : 200) - x + 8)
     verticalAlignment: Text.AlignVCenter
     theme: root.theme
-    text: root.home ? root.app.mouse ? root.app.mouse.model : "UnixLogic MX"
-                    : root.app.pages.find(page => page.key === root.app.page).name
+    text: root.app.pages.find(page => page.key === root.app.page).name
     font.pixelSize: 22
     strong: true
   }
   Battery {
     id: battery
-    visible: !root.home || root.app.narrow
+    // The settings show it in full.
+    visible: root.app.page !== "settings" || root.app.narrow
     anchors { right: parent.right; rightMargin: root.app.narrow ? 20 : 24 }
     height: title.height
     app: root.app
   }
-  Label {
-    visible: root.home || !root.app.perApp
-    x: root.app.narrow ? 20 : root.home ? 24 : 224
-    width: root.width - x - 24
-    y: root.app.narrow ? 56 : 0
-    height: root.app.narrow ? 44 : 76
-    horizontalAlignment: root.home && !root.app.narrow ? Text.AlignRight : Text.AlignLeft
-    verticalAlignment: Text.AlignVCenter
-    theme: root.theme
-    text: !root.home ? root.app.t("header.everywhere")
-      : !root.app.mouse ? "" : root.app.mouse.host ? root.app.t("connected.host").arg(root.app.mouse.host) : root.app.t("connected")
-    color: root.theme.quiet
-  }
   Flickable {
     id: tabs
-    visible: root.app.perApp
     // Wider than the tabs by the focus frame around them.
     readonly property int frame: 5
     x: (root.app.narrow ? 12 : 224) - frame

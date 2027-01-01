@@ -203,32 +203,30 @@ Item {
 
     function test_the_pages_do_not_move() {
       scene.width = 640
-      const before = find("Easy-Switch").mapToItem(scene, 0, 0).y
+      const before = find("Regolazioni").mapToItem(scene, 0, 0).y
       for (const page of main.pages) {
         main.page = page.key
         waitForRendering(scene)
-        compare(find("Easy-Switch").mapToItem(scene, 0, 0).y, before)
+        compare(find("Regolazioni").mapToItem(scene, 0, 0).y, before)
       }
     }
 
-    function test_the_first_page_leads_to_the_others() {
-      main.page = "home"
-      press("Indietro: Abbassa volume")
-      compare(main.page + " " + main.selected, "buttons back")
-      press("Panoramica")
-      press("Apri Scorrimento")
-      compare(main.page, "scroll")
-      press("Panoramica")
+    function test_a_profile_is_chosen_and_removed() {
+      press("Regolazioni")
       press("Profilo Chromium")
-      compare(main.page + " " + main.profile, "buttons chromium")
-      // The first page is about every application.
-      press("Panoramica")
+      compare(main.page + " " + main.profile, "settings chromium")
+      press("1600 DPI")
+      compare(service.config.profiles.chromium.pointer.dpi, 1600)
+      compare(service.config.pointer, undefined)
+      press("Rimuovi")
+      verify(service.config.profiles.chromium)
+      press("Conferma")
+      compare(service.config.profiles.chromium, undefined)
       compare(main.profile, "")
-      verify(find("Avanti: Alza volume"))
     }
 
     function test_a_speed_of_its_own() {
-      main.page = "home"
+      main.page = "settings"
       press("800 DPI")
       compare(service.config.pointer.dpi, 800)
       service.set("", ["pointer", "dpi"], 2400)
@@ -253,7 +251,7 @@ Item {
     }
 
     function test_the_wheel_mode() {
-      press("Scorrimento")
+      press("Regolazioni")
       press("Scatti")
       compare(JSON.stringify(service.config.wheel), '{"mode":"ratchet","smartshift":255}')
       press("SmartShift")
@@ -273,10 +271,10 @@ Item {
     }
 
     function test_the_keyboard_reaches_the_controls() {
-      const item = find("Puntamento")
+      const item = find("Regolazioni")
       item.forceActiveFocus()
       keyClick(Qt.Key_Space)
-      compare(main.page, "pointer")
+      compare(main.page, "settings")
       press("1600 DPI")
       compare(service.config.pointer.dpi, 1600)
     }
