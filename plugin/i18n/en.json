@@ -52,7 +52,7 @@
   "action.menu-page": "Menu: %1",
   "action.command": "Command: %1",
   "action.pair": "%1 / %2",
-  "about": "about",
+  "about": "estimated",
   "window.open": "Open settings",
   "service.title": "Mouse service",
   "service.stopped": "The service is not running",
