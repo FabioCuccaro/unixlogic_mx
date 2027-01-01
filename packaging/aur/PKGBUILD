@@ -11,6 +11,8 @@ depends=('gcc-libs' 'glibc' 'systemd')
 makedepends=('git' 'cargo')
 optdepends=('hyprland: a profile for each application, workspace actions'
             'libnotify: battery notifications')
+# A debug package would be installed by makepkg -i and left behind by pacman -R.
+options=('!debug')
 install=$pkgname.install
 # The commit of the tag is verified by git itself.
 source=("$pkgname::git+$url.git#tag=v$pkgver")
