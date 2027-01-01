@@ -176,7 +176,8 @@ Con le correzioni della PR #12.
 | Da Gesti ad Azione | Elenca i gesti che si perdono e chiede conferma; tornando a Gesti ricompaiono |
 | Cornice da tastiera su schede e pagine | Intera |
 | Mouse spento e riacceso a finestra aperta | Avviso e ritorno automatico |
-| Servizio fermato a finestra aperta | Mostra "servizio fermo"; dopo il riavvio si ricollega |
+| Servizio fermato a finestra aperta | Mostra "servizio fermo"; "Riavvia il servizio" lo riavvia e la finestra si ricollega |
+| Pannello della barra con due schermi | Si apre subito dallo schermo dove si fa clic |
 | File con errori a finestra aperta | L'errore si vede e le modifiche sono rifiutate. L'avviso restava anche a file riparato: corretto in `app/Service.qml` |
 | Tasto (`CTRL+T` in Firefox) e workspace | Funzionano, ma solo con la correzione del punto 1 qui sotto, applicata a una copia |
 
@@ -184,9 +185,8 @@ Con le correzioni della PR #12.
 
 1. **"Tasto o combinazione", "Esegui comando", "Vai al workspace" e "Pagina del menu" non si possono usare.** Scegliere Avanti, poi una delle quattro voci: il campo di testo non si apre. In `Editor.qml`, `open: root.pending === modelData` confronta due copie dello stesso elemento, mai uguali. Basta confrontare il tipo: `root.pending !== null && root.pending.kind === modelData.kind`. Riprodotto con `QtTest` per tutte e quattro; con quella riga si aprono tutte. Manca un test.
 2. **La barra delle pagine si sposta.** A finestra stretta, passando a Easy-Switch o Impostazioni l'intestazione scende da 108 a 64 px (`Header.qml`) e le icone salgono sotto il puntatore. Proposta: altezza fissa, con "Vale per tutte le applicazioni" al posto dei profili.
+3. **Disegno del mouse non definitivo.** Fabio ha visto quello a linee della PR #10 e chiede altre proposte.
 
 ### Non provato
 
-- Il pulsante "Riavvia il servizio" della finestra: il servizio è ripartito due volte, ma non è confermato che fosse quel pulsante e non la barra.
 - "Esegui comando" e "Pagina del menu" sul mouse vero.
-- Il disegno a linee nel pannello della barra, e il pannello con due schermi.
