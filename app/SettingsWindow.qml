@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Commons as Commons
 import "ui"
 import "ui/Actions.js" as Actions
 
@@ -19,7 +20,7 @@ Item {
   function open(payload) {
     let request = null
     try { request = JSON.parse(payload || "{}") } catch (error) {}
-    if (request && Actions.CONTROLS.some(control => control.key === request.control)) {
+    if (request && Actions.CONTROLS.some(control => control === request.control)) {
       main.page = "buttons"
       main.selected = request.control
     }
@@ -51,6 +52,7 @@ Item {
       blockLoading: true
     }
     OpenApps { id: openApps }
+    Commons.Translations { id: translations; directory: Qt.resolvedUrl("i18n") }
     Main {
       id: main
       anchors.fill: parent
@@ -58,6 +60,7 @@ Item {
       service: Service {}
       theme: ThemeFile {}
       drawing: file.text()
+      words: translations.strings
       applications: openApps.list
     }
   }

@@ -40,8 +40,8 @@ Item {
     horizontalAlignment: root.home && !root.app.narrow ? Text.AlignRight : Text.AlignLeft
     verticalAlignment: Text.AlignVCenter
     theme: root.theme
-    text: !root.home ? "Vale per tutte le applicazioni"
-      : !root.app.mouse ? "" : root.app.mouse.host ? "Collegato al computer " + root.app.mouse.host : "Collegato"
+    text: !root.home ? root.app.t("header.everywhere")
+      : !root.app.mouse ? "" : root.app.mouse.host ? root.app.t("connected.host").arg(root.app.mouse.host) : root.app.t("connected")
     color: root.theme.quiet
   }
   Flickable {
@@ -67,7 +67,7 @@ Item {
           id: tab
           required property string modelData
           theme: root.theme
-          name: modelData === "" ? "Tutte" : root.app.profileName(modelData)
+          name: modelData === "" ? root.app.t("profile.all") : root.app.profileName(modelData)
           role: Accessible.PageTab
           checked: root.app.profile === modelData
           width: text.implicitWidth + 32
@@ -93,7 +93,7 @@ Item {
       PushButton {
         id: plus
         theme: root.theme
-        name: "Aggiungi applicazione"
+        name: root.app.t("header.add")
         text: "+"
         rounding: 22
         implicitWidth: 44

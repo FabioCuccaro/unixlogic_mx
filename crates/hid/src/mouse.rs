@@ -21,6 +21,7 @@ use unixlogic_core::{
     edit::SMARTSHIFT_NEVER,
     model::Model,
     protocol::{Battery, Charge, DpiRange, Wheel},
+    say,
 };
 
 use crate::{BoxError, MouseNode, Session};
@@ -88,7 +89,7 @@ impl Mouse {
             model: node.model,
             controls: session
                 .feature()
-                .ok_or("il mouse non permette di catturare i pulsanti")?,
+                .ok_or("the mouse does not allow its buttons to be captured")?,
             battery: session.feature(),
             thumbwheel: session.feature(),
             wheel: session.feature(),
@@ -287,7 +288,10 @@ impl Mouse {
     ) -> Option<Arc<F>> {
         let feature = self.session.feature();
         if feature.is_none() && wanted {
-            refused.push(format!("{name}: questo mouse non ha la funzione"));
+            refused.push(say!(
+                "{name}: this mouse does not have the feature",
+                "{name}: questo mouse non ha la funzione"
+            ));
         }
         feature
     }
@@ -310,11 +314,12 @@ impl Mouse {
             if !list.contains(&value) {
                 let range = match list.as_slice() {
                     [first, second, .., last] => {
-                        format!("da {first} a {last}, a passi di {}", second - first)
+                        say!("from {first} to {last}, in steps of {}", "da {first} a {last}, a passi di {}"; second - first)
                     }
                     other => format!("{other:?}"),
                 };
-                refused.push(format!(
+                refused.push(say!(
+                    "[pointer] dpi: {value} is not one of the values of the mouse ({range})",
                     "[pointer] dpi: {value} non è tra i valori del mouse ({range})"
                 ));
                 wanted = None;

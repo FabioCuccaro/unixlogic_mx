@@ -4,7 +4,7 @@ use std::{fmt, str::FromStr};
 
 use serde::Deserialize;
 
-use crate::keys;
+use crate::{keys, say};
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(try_from = "String")]
@@ -79,7 +79,8 @@ impl FromStr for Action {
         if let Some((kind, value)) = text.split_once(':') {
             let value = value.trim();
             return match kind.trim() {
-                _ if value.is_empty() => Err(format!(
+                _ if value.is_empty() => Err(say!(
+                    "action \"{text}\": the value after the colon is missing",
                     "azione \"{text}\": manca il valore dopo i due punti"
                 )),
                 "key" => parse_keys(value).map(Self::Keys),
@@ -87,7 +88,8 @@ impl FromStr for Action {
                 "menu" => Ok(Self::Menu(Some(value.to_owned()))),
                 "workspace" => match value.parse() {
                     Ok(number) if number > 0 => Ok(Self::Workspace(Workspace::Number(number))),
-                    _ => Err(format!(
+                    _ => Err(say!(
+                        "workspace \"{value}\" is not valid: use a number from 1 up",
                         "workspace \"{value}\" non valido: serve un numero da 1 in su"
                     )),
                 },
@@ -110,7 +112,10 @@ impl FromStr for Action {
 }
 
 fn unknown(name: &str) -> String {
-    format!(
+    say!(
+        "action \"{name}\" is unknown. Valid: default, none, volume-up, volume-down, mute, \
+         play-pause, next-track, previous-track, workspace-next, workspace-previous, \
+         workspace:N, menu, menu:PAGE, key:CTRL+C, command:COMMAND",
         "azione \"{name}\" sconosciuta. Valide: default, none, volume-up, volume-down, mute, \
          play-pause, next-track, previous-track, workspace-next, workspace-previous, \
          workspace:N, menu, menu:PAGINA, key:CTRL+C, command:COMANDO"
@@ -121,7 +126,12 @@ fn parse_keys(text: &str) -> Result<Vec<u16>, String> {
     text.split('+')
         .map(|name| {
             let name = name.trim();
-            keys::code(name).ok_or_else(|| format!("tasto \"{name}\" sconosciuto in \"{text}\""))
+            keys::code(name).ok_or_else(|| {
+                say!(
+                    "key \"{name}\" is unknown in \"{text}\"",
+                    "tasto \"{name}\" sconosciuto in \"{text}\""
+                )
+            })
         })
         .collect()
 }
@@ -172,7 +182,7 @@ mod tests {
         let error = |text: &str| text.parse::<Action>().unwrap_err();
         assert!(error("volumeup").contains("volume-up"));
         assert!(error("key:CTRL+FOO").contains("\"FOO\""));
-        assert!(error("command:").contains("manca il valore"));
-        assert!(error("workspace:0").contains("da 1 in su"));
+        assert!(error("command:").contains("is missing"));
+        assert!(error("workspace:0").contains("from 1 up"));
     }
 }

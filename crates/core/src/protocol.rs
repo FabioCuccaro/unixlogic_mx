@@ -1,5 +1,6 @@
 //! Messages on the service socket: one JSON object per line each way.
 
+use crate::say;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -53,7 +54,8 @@ impl std::str::FromStr for Wheel {
             "ratchet" => Ok(Self::Ratchet),
             "smartshift" => Ok(Self::Smartshift),
             "free" => Ok(Self::Free),
-            other => Err(format!(
+            other => Err(say!(
+                "wheel \"{other}\": valid values are ratchet, smartshift, free",
                 "rotella \"{other}\": valori validi ratchet, smartshift, free"
             )),
         }

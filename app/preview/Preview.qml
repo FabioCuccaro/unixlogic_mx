@@ -9,21 +9,16 @@ Window {
   width: 1280
   height: 800
   visible: true
-  title: "UnixLogic MX (dati di prova)"
-  Component.onCompleted: {
-    const request = new XMLHttpRequest()
-    request.onreadystatechange = () => {
-      if (request.readyState === XMLHttpRequest.DONE) main.drawing = request.responseText
-    }
-    request.open("GET", Qt.resolvedUrl("../ui/mouse.svg"))
-    request.send()
-  }
+  title: "UnixLogic MX (made-up data)"
+  Words { id: words; language: Qt.locale().name.startsWith("it") ? "it" : "en" }
   Main {
     id: main
     objectName: "main"
     anchors.fill: parent
     focus: true
     service: FakeService { objectName: "service" }
+    drawing: words.read("../ui/mouse.svg")
+    words: words.strings
     theme: Theme { objectName: "theme" }
     applications: [{ app: "org.telegram.desktop", name: "Telegram" }, { app: "chromium", name: "Chromium" }, { app: "com.mitchellh.ghostty", name: "" }]
   }

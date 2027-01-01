@@ -14,7 +14,10 @@ use std::{
 };
 
 use async_channel::{Receiver, Sender};
-use unixlogic_core::protocol::{Request, Response};
+use unixlogic_core::{
+    protocol::{Request, Response},
+    say,
+};
 
 /// Longest request accepted, newline included.
 const MAX_LINE: u64 = 4096;
@@ -57,7 +60,7 @@ fn bind(path: &Path) -> io::Result<UnixListener> {
     if UnixStream::connect(path).is_ok() {
         return Err(io::Error::new(
             io::ErrorKind::AddrInUse,
-            "unixlogicd è già in esecuzione",
+            "unixlogicd is already running",
         ));
     }
     // Nobody answers: a leftover from a service that was killed.
@@ -105,7 +108,12 @@ fn answer(line: &str, calls: &Sender<Call>) -> (Response, Option<mpsc::Receiver<
     let error = |message: String| (Response::Error { message }, None);
     let request = match serde_json::from_str(line) {
         Ok(request) => request,
-        Err(cause) => return error(format!("richiesta non valida: {cause}")),
+        Err(cause) => {
+            return error(say!(
+                "invalid request: {cause}",
+                "richiesta non valida: {cause}"
+            ));
+        }
     };
     let (reply, responses) = mpsc::channel();
     let watch = request == Request::Watch;
@@ -114,7 +122,10 @@ fn answer(line: &str, calls: &Sender<Call>) -> (Response, Option<mpsc::Receiver<
     {
         return (first, watch.then_some(responses));
     }
-    error("il servizio si sta fermando".into())
+    error(say!(
+        "the service is stopping",
+        "il servizio si sta fermando"
+    ))
 }
 
 #[cfg(test)]
@@ -156,7 +167,7 @@ mod tests {
                 .next()
                 .unwrap()
                 .unwrap()
-                .contains("richiesta non valida")
+                .contains("\"result\":\"error\"")
         );
         let done = "{\"result\":\"done\"}";
         assert_eq!(lines.next().unwrap().unwrap(), done);

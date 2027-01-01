@@ -173,7 +173,7 @@ Fatta quando:
 - [x] la finestra si apre dal plugin, senza un secondo processo Quickshell;
 - [x] il pacchetto del servizio si costruisce;
 - [ ] installazione, uso e rimozione sono provati sul computer di Fabio seguendo il README;
-- [ ] finestra e messaggi del servizio sono anche in inglese;
+- [x] finestra e messaggi del servizio sono anche in inglese;
 - [ ] pacchetto su AUR e plugin nel catalogo, solo su richiesta di Fabio.
 
 ### Fase 6. Ricevitore USB e altri modelli (da fare)

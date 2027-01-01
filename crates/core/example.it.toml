@@ -1,0 +1,35 @@
+# UnixLogic MX. Dopo una modifica: unixlogicctl reload
+#
+# Azioni: default, none, volume-up, volume-down, mute, play-pause, next-track,
+#   previous-track, workspace-next, workspace-previous, workspace:3, menu,
+#   menu:system, key:CTRL+C, command:omarchy-capture-screenshot
+# I pulsanti non elencati, o con "default", restano come sul mouse.
+
+[buttons]
+# middle, top, forward, back, thumb. Sinistro e destro non si possono cambiare.
+forward = "volume-up"
+back = "volume-down"
+thumb = { click = "menu", left = "workspace-previous", right = "workspace-next" }
+
+[gestures]
+# Movimento necessario perché una pressione diventi un gesto.
+distance = 200
+
+[pointer]
+# dpi = 1000
+
+[wheel]
+# invert = false
+# mode = "ratchet"     # "ratchet" a scatti, "free" libera
+# smartshift = 10      # da 1 a 255; 255 = la rotella non si libera mai
+
+[thumbwheel]
+# invert = false
+# left = "previous-track"
+# right = "next-track"
+
+# Un profilo cambia solo le voci che elenca, per le applicazioni indicate.
+# [profiles.browser]
+# apps = ["brave-browser"]
+# buttons.back = "default"
+# buttons.forward = "default"

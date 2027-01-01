@@ -23,6 +23,7 @@ use unixlogic_core::{
     model::{MX_MASTER_3S, Model},
     paths,
     protocol::{self, Battery, DpiRange, MouseStatus, Request, Response, Status, Wheel},
+    say,
 };
 use unixlogic_hid::{BoxError, Mouse, MouseEvent, Originals, find_mouse};
 
@@ -91,11 +92,12 @@ pub fn run() -> Result<(), BoxError> {
         // Full means a stop is already pending.
         let _ = stop.try_send(());
     })?;
-    let server = Server::start(paths::socket().ok_or("XDG_RUNTIME_DIR non impostata")?)?;
-    let keyboard = Keyboard::new()
-        .map_err(|error| format!("/dev/uinput: {error}. Serve la regola udev in packaging/udev"))?;
+    let server = Server::start(paths::socket().ok_or("XDG_RUNTIME_DIR is not set")?)?;
+    let keyboard = Keyboard::new().map_err(|error| {
+        format!("/dev/uinput: {error}. The udev rule in packaging/udev is needed")
+    })?;
     let mut service = Service {
-        config_path: paths::config_file().ok_or("HOME non impostata")?,
+        config_path: paths::config_file().ok_or("HOME is not set")?,
         config: Config::default(),
         config_error: None,
         refused: Vec::new(),
@@ -124,7 +126,7 @@ impl Service {
             desktop::watch_focus().map(Control::Focus).boxed(),
         ]);
         let mut last_error = String::new();
-        println!("Servizio avviato.");
+        println!("Service started.");
         loop {
             if self.connected.is_none() {
                 match self.connect().await {
@@ -132,7 +134,7 @@ impl Service {
                     Err(error) => {
                         let error = error.to_string();
                         if error != last_error {
-                            eprintln!("Mouse non pronto: {error}");
+                            eprintln!("Mouse not ready: {error}");
                             last_error = error;
                         }
                     }
@@ -177,7 +179,7 @@ impl Service {
         let dpi_range = mouse.dpi_range().await?;
         let smartshift = mouse.default_smartshift().await?;
         let host = mouse.host().await?;
-        println!("{} collegato.", mouse.model.name);
+        println!("{} connected.", mouse.model.name);
         self.connected = Some(Connected {
             mouse,
             events,
@@ -219,7 +221,7 @@ impl Service {
                 connected.pending = false;
             }
             Err(error) => {
-                eprintln!("Il mouse non risponde, riprovo: {error}");
+                eprintln!("The mouse does not answer, trying again: {error}");
                 connected.pending = true;
             }
         }
@@ -263,7 +265,7 @@ impl Service {
         if let Some(alert) = self.alerts.update(battery)
             && let Err(error) = desktop::notify_battery(alert, battery.percent)
         {
-            eprintln!("Avviso non inviato: {error}");
+            eprintln!("Notification not sent: {error}");
         }
     }
 
@@ -292,7 +294,7 @@ impl Service {
                 self.engine.release_all()
             }
             MouseEvent::Lost => {
-                println!("Mouse scollegato.");
+                println!("Mouse disconnected.");
                 self.connected = None;
                 self.engine.release_all()
             }
@@ -303,7 +305,7 @@ impl Service {
     fn execute(&mut self, steps: Vec<Step>) {
         for step in steps {
             if let Err(error) = self.run(&step) {
-                eprintln!("Azione non riuscita: {error}");
+                eprintln!("Action failed: {error}");
             }
         }
     }
@@ -371,8 +373,9 @@ impl Service {
     fn check_dpi(&self, value: u16) -> Result<(), String> {
         let range = self.connected.as_ref().and_then(|mouse| mouse.dpi_range);
         match range {
-            Some(range) if !range.contains(value) => Err(format!(
-                "{value} DPI non disponibile: da {} a {}, a passi di {}",
+            Some(range) if !range.contains(value) => Err(say!(
+                "{value} DPI is not available: from {} to {}, in steps of {}",
+                "{value} DPI non disponibile: da {} a {}, a passi di {}";
                 range.min, range.max, range.step
             )),
             _ => Ok(()),
@@ -512,7 +515,7 @@ impl Service {
         let steps = self.engine.release_all();
         self.execute(steps);
         let Some(connected) = &self.connected else {
-            println!("Servizio fermato, mouse non collegato.");
+            println!("Service stopped, no mouse connected.");
             return;
         };
         for _ in 0..RESTORE_ATTEMPTS {
@@ -521,11 +524,11 @@ impl Service {
                 .apply(&Settings::default(), &mut self.originals)
                 .await;
             if result.is_ok() {
-                println!("Servizio fermato, mouse ripristinato.");
+                println!("Service stopped, mouse restored.");
                 return;
             }
         }
-        eprintln!("Mouse non ripristinato: spegnilo e riaccendilo.");
+        eprintln!("Mouse not restored: turn it off and on again.");
     }
 }
 

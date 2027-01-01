@@ -41,6 +41,7 @@ Item {
       id: drawing
       theme: root.theme
       svg: root.app.drawing
+      name: root.app.t("drawing")
       marked: root.marked
       width: root.beside ? Math.min(260, (parent.height - 110) * 0.75) : 99
       height: implicitHeight

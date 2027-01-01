@@ -3,18 +3,22 @@ import QtTest
 import "../ui"
 import "../preview"
 
-// Drives the window with made-up data: qmltestrunner -input app/tests
+// Drives the window with made-up data, in Italian unless a test says otherwise:
+// QML_XHR_ALLOW_FILE_READ=1 qmltestrunner -input app/tests
 Item {
   id: scene
   width: 1280
   height: 800
 
   FakeService { id: service }
+  Words { id: english }
+  Words { id: italian; language: "it" }
   Main {
     id: main
     anchors.fill: parent
     service: service
     theme: Theme {}
+    words: italian.strings
   }
 
   TestCase {
@@ -31,6 +35,7 @@ Item {
       main.kept = ({})
       main.applications = [{ app: "org.telegram.desktop", name: "Telegram" }, { app: "chromium", name: "Chromium" },
                            { app: "com.mitchellh.ghostty", name: "" }]
+      main.words = italian.strings
       main.profile = ""
       main.page = "buttons"
       main.selected = "thumb"
@@ -276,6 +281,40 @@ Item {
       compare(service.config.pointer.dpi, 1600)
     }
 
+    function test_the_catalogs_match() {
+      compare(Object.keys(italian.strings).sort(), Object.keys(english.strings).sort())
+      for (const key in english.strings)
+        compare((italian.strings[key].match(/%[0-9]/g) || []).join(), (english.strings[key].match(/%[0-9]/g) || []).join(), key)
+    }
+    function test_the_language_changes_while_open() {
+      verify(find("Pollice: Gesti"))
+      main.words = english.strings
+      verify(find("Thumb: Gestures"))
+      press("Forward: Volume up")
+      press("Mute")
+      compare(service.config.buttons.forward, "mute")
+    }
+    // Every text shown, on every page, has its words.
+    function texts(item, found) {
+      for (const text of [item.text, item.name, item.hint]) if (typeof text === "string") found.push(text)
+      for (const child of item.children) texts(child, found)
+      return found
+    }
+    function test_no_key_is_shown() {
+      const keys = new RegExp("(^|[^a-z])(" + [...new Set(Object.keys(english.strings).map(key => key.split(".")[0]))].join("|") + ")\\.[a-z]")
+      main.words = english.strings
+      for (const online of [true, false])
+        for (const page of main.pages) {
+          service.online = online
+          main.page = page.key
+          waitForRendering(scene)
+          for (const text of texts(main, [])) {
+            verify(!keys.test(text), text)
+            verify(!/%[0-9]/.test(text), text)
+          }
+        }
+    }
+
     // Controls of one page never cover each other, at any size.
     function overlaps(item, found) {
       if (!item.visible) return found
@@ -286,10 +325,13 @@ Item {
     function test_no_overlaps_data() {
       const rows = []
       for (const size of [[1280, 800], [1920, 1050], [1080, 620], [900, 700], [1000, 480], [640, 800], [480, 700], [420, 400]])
-        for (const page of main.pages) rows.push({ tag: page.key + " " + size.join("x"), page: page.key, size: size })
+        for (const page of main.pages)
+          for (const words of [italian, english])
+            rows.push({ tag: page.key + " " + size.join("x") + " " + words.language, page: page.key, size: size, words: words.strings })
       return rows
     }
     function test_no_overlaps(data) {
+      main.words = data.words
       main.page = data.page
       scene.width = data.size[0]
       scene.height = data.size[1]

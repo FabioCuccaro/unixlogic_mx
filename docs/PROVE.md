@@ -249,3 +249,19 @@ Prove **senza mouse e senza Hyprland**, in un ambiente di prova: la vera shell d
 - Clic veri sul pannello: nell'ambiente di prova i comandi sono stati chiamati direttamente.
 - Installazione e rimozione del pacchetto, regola udev compresa.
 - Fluidità della finestra ora che condivide il processo della barra.
+
+## Fase 5: inglese e italiano (1 gennaio 2027)
+
+Prove **senza mouse e senza Hyprland**, nello stesso ambiente di prova: la vera shell di Omarchy in Sway, con un servizio simulato.
+
+| Prova | Esito |
+| --- | --- |
+| Pannello e finestra senza lingua scelta | In inglese |
+| Lingua cambiata in italiano e di nuovo in inglese, a finestra aperta | I testi cambiano subito, senza riavvio |
+| Test della finestra, con le dimensioni provate in entrambe le lingue | Riusciti; nessuna sovrapposizione |
+| `unixlogicctl` nelle due lingue: aiuto, `check` con un errore e con un file valido | Testi giusti in entrambe |
+
+### Non provato
+
+- Le notifiche della batteria e gli errori del servizio vero in inglese.
+- Tutto questo sul computer di Fabio.
