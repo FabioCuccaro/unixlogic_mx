@@ -65,7 +65,10 @@ The example from `init` gives new actions to the side and thumb buttons. Without
 
 ```sh
 omarchy plugin update io.github.fabiocuccaro.unixlogic-mx
+omarchy restart shell
 ```
+
+Without the restart the bar keeps the old files in memory and can mix them with the new ones.
 
 For the service, repeat step 1 with a new clone, then `systemctl --user restart unixlogicd`.
 

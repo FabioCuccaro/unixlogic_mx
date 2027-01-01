@@ -13,7 +13,8 @@ Image {
 
   // Tints in the file, as a percentage from the background to the foreground.
   readonly property var tints: ({
-    "#262734": 7, "#7e84a2": 60, "#acb5dc": 88
+    "#21222e": 4, "#2b2c3b": 10, "#2e303f": 12, "#363949": 17, "#3b3e4f": 20,
+    "#4c5064": 30, "#595e75": 38, "#6d728e": 50, "#9ba4c7": 78
   })
 
   function tint(percent) {

@@ -155,8 +155,9 @@ BarWidget {
       parts.push("󰍽")
       return parts.join(separator)
     }
-    tooltipText: root.battery ? strings.t("tooltip." + root.condition).arg(root.battery.percent)
-      : strings.t("tooltip." + (root.condition === "error" ? "error" : "missing"))
+    // Not every text has a percentage, and arg() warns when there is no place for it.
+    tooltipText: strings.t("tooltip." + (root.battery || root.condition === "error" ? root.condition : "missing"))
+      .replace("%1", root.battery ? root.battery.percent : "")
     onPressed: function(mouseButton) {
       if (root.condition === "error" && !root.popupOpen) {
         restart.running = true
