@@ -318,4 +318,6 @@ Osservazioni:
 2. **`makepkg -si` installava anche `unixlogic-mx-debug`**, che il comando di rimozione del README lasciava sul computer. Corretto nella PR #23; la reinstallazione è fatta con un solo pacchetto.
 3. **Nella barra verticale "100%" è troppo largo:** il simbolo % tocca il bordo. Da correggere.
 
-Non provato: il permesso di `/dev/uinput` dopo un riavvio del computer senza Solaar, la notifica di batteria scarica, l'aggiornamento del pacchetto.
+Dopo un riavvio del computer, senza Solaar: il pulsante del volume funziona, quindi il permesso di `/dev/uinput` resta. All'inizio la barra diceva "away": il mouse si è collegato appena Fabio l'ha mosso.
+
+Non provato: la notifica di batteria scarica, l'aggiornamento del pacchetto.

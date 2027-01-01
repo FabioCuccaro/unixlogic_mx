@@ -19,11 +19,11 @@ Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](
 | Controllo di sicurezza | ✅ nessun errore; richiede la revisione di un maintainer (vedi sotto) |
 | Pacchetto del servizio | ✅ 0.1.0 installato, rimosso e reinstallato sul computer di Fabio; non è su AUR |
 | Finestra e messaggi del servizio in inglese | ✅ in inglese e in italiano, secondo la lingua di Omarchy; il registro del servizio è solo in inglese |
-| Prova pulita sul computer di Fabio | 🟡 riuscita seguendo il README, senza Solaar ([PROVE.md](PROVE.md)); mancano due prove, qui sotto |
+| Prova pulita sul computer di Fabio | ✅ riuscita seguendo il README, senza Solaar e dopo un riavvio ([PROVE.md](PROVE.md)) |
 
 ## Da fare prima dell'invio
 
-1. **Due prove sul computer di Fabio.** Il permesso di `/dev/uinput` dopo un riavvio senza Solaar: se manca, chi installa il pacchetto perde tasti e volume al primo riavvio. Poi la notifica di batteria scarica, che si può provare solo quando il mouse scende al 15%.
+1. **Notifica di batteria scarica.** Si può provare solo quando il mouse scende al 15%; non blocca l'invio.
 2. **AUR, facoltativo.** Serve un account AUR di Fabio. Si pubblicano `PKGBUILD`, `unixlogic-mx.install` e `.SRCINFO`, creato con `makepkg --printsrcinfo`. Poi il README può usare `omarchy pkg aur add unixlogic-mx`. Senza AUR resta l'installazione con `makepkg`, già provata.
 
 Il pacchetto scarica il tag della sua versione. Se cambia il codice del servizio serve un tag nuovo, con lo stesso numero in `Cargo.toml`, `manifest.json` e `PKGBUILD`; per la sola barra o la finestra non serve, perché il plugin si installa da `main`.
