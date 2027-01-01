@@ -47,8 +47,10 @@ Tile {
                 width: parent.width
                 color: root.theme.quiet
                 font.pixelSize: 13
-                text: row.base ? root.app.t("home.base") : row.count === 0 ? root.app.t("home.same")
-                  : row.count === 1 ? root.app.t("home.difference") : root.app.t("home.differences").arg(row.count)
+                // The window classes, as the name alone may not tell them.
+                text: row.base ? root.app.t("home.base") : (row.count === 0 ? root.app.t("home.same")
+                  : row.count === 1 ? root.app.t("home.difference") : root.app.t("home.differences").arg(row.count))
+                  + " · " + root.app.classes(row.modelData).join(", ")
               }
             }
           }

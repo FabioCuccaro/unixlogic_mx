@@ -213,6 +213,7 @@ Item {
 
     function test_a_profile_is_chosen_and_removed() {
       press("Regolazioni")
+      verify(texts(main, []).indexOf("2 differenze · chromium") >= 0)
       press("Profilo Chromium")
       compare(main.page + " " + main.profile, "settings chromium")
       press("1600 DPI")
