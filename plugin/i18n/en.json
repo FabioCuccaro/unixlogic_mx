@@ -14,7 +14,7 @@
   "state.error": "Charging error",
   "missing.title": "Mouse disconnected",
   "missing.hint": "Off, out of reach or on another computer",
-  "connection": "Bluetooth, computer %1",
+  "connection": "Bluetooth, channel %1",
   "percent": "%1%",
   "profile": "Profile",
   "profile.base": "Base",

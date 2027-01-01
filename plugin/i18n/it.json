@@ -14,7 +14,7 @@
   "state.error": "Errore di carica",
   "missing.title": "Mouse scollegato",
   "missing.hint": "Spento, lontano o collegato a un altro computer",
-  "connection": "Bluetooth, computer %1",
+  "connection": "Bluetooth, canale %1",
   "percent": "%1%",
   "profile": "Profilo",
   "profile.base": "Base",
