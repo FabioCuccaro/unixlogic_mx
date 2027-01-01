@@ -215,6 +215,22 @@ Osservazioni:
 
 Non provato: installazione dall'indirizzo di GitHub, pacchetto AUR e regola udev, barra verticale, servizio non installato, avvisi di batteria.
 
+### Quarta prova: pannello della barra (1 gennaio 2027)
+
+Hyprland, servizio e mouse veri, schermo del portatile. Plugin installato da GitHub nella versione di `main` (#18), poi con le due correzioni qui sotto.
+
+| Prova | Esito |
+| --- | --- |
+| Installazione dall'indirizzo di GitHub, poi `omarchy restart shell` | Riuscita; l'icona resta al suo posto |
+| `QString::arg: Argument missing` nel registro della barra | Non compare più |
+| Altezza del pannello | "Apri le impostazioni" era tagliato in basso. Corretto: su schermi bassi i riquadri sono più compatti e, se non basta, il pannello scorre. Ora si vede tutto |
+| Cursore della velocità | Il mouse cambia velocità, ma al rilascio il cursore tornava per un attimo al valore vecchio. Corretto e riprovato: resta dove lo si lascia |
+| Rotella: sempre a scatti, libera, SmartShift | Riuscita; il servizio riporta i tre cambi |
+| Clic su un pulsante dell'elenco | La finestra si apre con quel pulsante già selezionato |
+| "Apri le impostazioni" | La finestra si apre |
+
+Non provato: scorrimento del pannello con un messaggio d'errore, pannello corretto su uno schermo più alto, barra verticale.
+
 ### Ancora da correggere in `app/ui/`
 
 Punti 1 e 2 corretti dopo questa prova, ciascuno con un test che prima falliva: **da riprovare sul computer**.

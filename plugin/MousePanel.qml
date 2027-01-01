@@ -17,6 +17,9 @@ Column {
   readonly property var controls: status
     ? status.controls.slice().sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : []
 
+  // For screens where the panel would not fit at its full height.
+  property bool compact: false
+
   readonly property bool hasSpeed: mouse !== null && !!mouse.dpi_range && !!mouse.dpi
   readonly property bool hasWheel: mouse !== null && !!mouse.wheel
 
@@ -35,7 +38,7 @@ Column {
   // A flat rounded area. Depth comes from the tone alone.
   component Card: Rectangle {
     default property alias content: body.data
-    property real padding: Style.space(16)
+    property real padding: Style.space(root.compact ? 12 : 16)
     radius: Style.space(18)
     color: tones.card
     implicitHeight: body.childrenRect.height + padding * 2
@@ -52,7 +55,7 @@ Column {
     property string value
     property string control
     width: parent.width
-    implicitHeight: nameLabel.implicitHeight + Style.space(10)
+    implicitHeight: nameLabel.implicitHeight + Style.space(root.compact ? 5 : 10)
 
     Rectangle {
       anchors { fill: parent; leftMargin: -Style.space(8); rightMargin: -Style.space(8) }
@@ -224,13 +227,30 @@ Column {
           minimum: range ? range.min : 0
           maximum: range ? range.max : 1
           integer: true
-          value: root.mouse && root.mouse.dpi ? root.mouse.dpi : 0
+          step: range ? range.step : 1
+          // The speed just asked for, shown until the mouse reports it: without
+          // it the knob would jump back to the old one for a moment.
+          property int asked: 0
+          readonly property int reported: root.mouse && root.mouse.dpi ? root.mouse.dpi : 0
+          value: asked || reported
+          onReportedChanged: if (reported === asked) asked = 0
           fillColor: tones.accent
           knobColor: tones.foreground
           trackColor: tones.line
           trackHeight: Style.space(6)
           knobSize: Style.space(20)
-          onReleased: if (range) root.widget.send({ command: "set-dpi", value: rounded })
+          onReleased: {
+            if (!range) return
+            const speed = rounded
+            root.widget.send({ command: "set-dpi", value: speed })
+            asked = speed === reported ? 0 : speed
+            patience.restart()
+          }
+          Timer { id: patience; interval: 2000; onTriggered: slider.asked = 0 }
+          Connections {
+            target: root.widget
+            function onFailureChanged() { if (root.widget.failure !== "") slider.asked = 0 }
+          }
         }
       }
     }
