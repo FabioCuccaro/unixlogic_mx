@@ -1,0 +1,16 @@
+post_install() {
+  cat <<'TEXT'
+==> Give your user access to the mouse (or restart the computer):
+      sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=misc
+==> Then start the service, without sudo:
+      systemctl --user enable --now unixlogicd
+TEXT
+}
+
+post_upgrade() {
+  echo '==> Restart the service: systemctl --user restart unixlogicd'
+}
+
+pre_remove() {
+  echo '==> Stop the service for your user: systemctl --user disable --now unixlogicd'
+}

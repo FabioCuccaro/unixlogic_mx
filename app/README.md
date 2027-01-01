@@ -1,21 +1,37 @@
 # Finestra
 
-Finestra delle impostazioni (fase 4), come in [INTERFACCIA.md](../docs/INTERFACCIA.md). È un processo separato dalla barra e parla solo con `unixlogicd`.
+Finestra delle impostazioni (fase 4), come in [INTERFACCIA.md](../docs/INTERFACCIA.md). La carica la shell di Omarchy come `panel` del plugin, nello stesso processo della barra, e parla solo con `unixlogicd`. Il catalogo dei plugin vieta un secondo processo Quickshell: per questo `quickshell -p app` non esiste più.
 
 ```sh
-quickshell -p app                                      # con il servizio
+omarchy-shell shell toggle io.github.fabiocuccaro.unixlogic-mx '{}'                  # con il servizio
+omarchy-shell shell summon io.github.fabiocuccaro.unixlogic-mx '{"control":"thumb"}' # con un pulsante già scelto
 QML_XHR_ALLOW_FILE_READ=1 qml6 app/preview/Preview.qml # con dati di prova
 /usr/lib/qt6/bin/qmltestrunner -input app/tests         # test (su Arch; senza percorso è quello di Qt 5)
 ```
 
 | Cartella | Contenuto |
 | --- | --- |
-| `shell.qml`, `Service.qml`, `ThemeFile.qml`, `OpenApps.qml` | collegamento a Quickshell: finestra, socket, tema, applicazioni aperte |
+| `SettingsWindow.qml`, `Service.qml`, `ThemeFile.qml`, `OpenApps.qml` | collegamento a Quickshell: finestra, socket, tema, applicazioni aperte |
 | `ui/` | l'interfaccia, senza dipendenze da Quickshell o Omarchy |
 | `preview/` | servizio simulato |
 | `tests/` | test con il servizio simulato |
 
 `ui/mouse.svg` è una copia di `docs/interfaccia/mouse.svg`.
+
+Serve il plugin installato e attivo: vedi [Prova sul computer](#prova-sul-computer). `SettingsWindow.qml` condivide il processo della barra: mai `Qt.quit()`, che chiuderebbe tutto.
+
+## Prova sul computer
+
+Il plugin è l'intera repository. Per provare un branch prima dell'unione, da una copia locale:
+
+```sh
+omarchy plugin remove io.github.fabiocuccaro.unixlogic-mx   # toglie la copia precedente
+git clone -b NOME-BRANCH https://github.com/FabioCuccaro/unixlogic_mx.git ~/.config/omarchy/plugins/io.github.fabiocuccaro.unixlogic-mx
+omarchy-shell shell rescanPlugins
+omarchy plugin enable io.github.fabiocuccaro.unixlogic-mx --section right
+```
+
+Dopo una modifica ai file: `omarchy restart shell`.
 
 ## Comandi del servizio
 

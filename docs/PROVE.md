@@ -226,3 +226,26 @@ Punti 1 e 2 corretti dopo questa prova, ciascuno con un test che prima falliva: 
 ### Non provato
 
 - "Esegui comando" e "Pagina del menu" sul mouse vero.
+
+## Fase 5: plugin e pacchetto (31 dicembre 2026)
+
+Prove **senza mouse e senza Hyprland**, in un ambiente di prova: la vera shell di Omarchy (ramo `quattro`, commit `3ea055a`) con Quickshell 0.3.2 e Qt 6.12.1 dentro Sway, e un servizio simulato.
+
+| Prova | Esito |
+| --- | --- |
+| `omarchy plugin validate` sulla repository | Valida |
+| Icona e pannello nella barra | Compaiono, con "Apri le impostazioni" in fondo |
+| Finestra aperta dal pannello e con `summon` | Si apre con il pulsante chiesto già selezionato |
+| Chiusura dalla finestra, e con `toggle` | Si chiude; barra e shell restano in funzione |
+| Finestra richiamata da un altro workspace | Passa in quello attivo |
+| Servizio non installato (`systemctl` simulato, uscita 5) | Il pannello lo dice e rimanda alla guida |
+| Barra verticale a sinistra | Il pannello si apre; "errore" usciva dal bordo, ora è "!" |
+| Test della finestra | 55 riusciti |
+| `makepkg` in un contenitore Arch | Pacchetto creato, test del servizio riusciti; tag simulato e dipendenze non installate da pacman |
+
+### Non provato
+
+- Tutto questo su Hyprland, con il mouse vero e il servizio del pacchetto.
+- Clic veri sul pannello: nell'ambiente di prova i comandi sono stati chiamati direttamente.
+- Installazione e rimozione del pacchetto, regola udev compresa.
+- Fluidità della finestra ora che condivide il processo della barra.

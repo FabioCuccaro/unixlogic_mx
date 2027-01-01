@@ -52,5 +52,10 @@
   "action.menu-page": "Menu: %1",
   "action.command": "Comando: %1",
   "action.pair": "%1 / %2",
-  "about": "circa %1%"
+  "about": "circa %1%",
+  "window.open": "Apri le impostazioni",
+  "service.title": "Servizio del mouse",
+  "service.stopped": "Il servizio non è in funzione",
+  "service.absent": "Il servizio unixlogicd non è installato",
+  "service.guide": "Come installarlo"
 }

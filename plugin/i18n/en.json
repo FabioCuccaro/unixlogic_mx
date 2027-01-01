@@ -52,5 +52,10 @@
   "action.menu-page": "Menu: %1",
   "action.command": "Command: %1",
   "action.pair": "%1 / %2",
-  "about": "about %1%"
+  "about": "about %1%",
+  "window.open": "Open settings",
+  "service.title": "Mouse service",
+  "service.stopped": "The service is not running",
+  "service.absent": "The unixlogicd service is not installed",
+  "service.guide": "How to install it"
 }

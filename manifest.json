@@ -4,9 +4,13 @@
   "name": "UnixLogic MX",
   "version": "0.1.0",
   "author": "Fabio Cuccaro",
-  "description": "Battery, profile, speed and wheel of a Logitech MX mouse. Needs the unixlogicd service.",
-  "kinds": ["bar-widget"],
-  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "license": "MIT",
+  "description": "Buttons, gestures, speed, wheel and battery of a Logitech MX Master 3S over Bluetooth, with a profile for each application. Needs its own user service, installed separately.",
+  "kinds": ["bar-widget", "panel"],
+  "entryPoints": {
+    "barWidget": "plugin/BarWidget.qml",
+    "panel": "app/SettingsWindow.qml"
+  },
   "barWidget": {
     "displayName": "UnixLogic MX",
     "description": "Battery, profile, speed and wheel of a Logitech MX mouse.",
