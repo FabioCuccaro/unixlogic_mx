@@ -217,7 +217,9 @@ Column {
           readonly property var range: root.mouse ? root.mouse.dpi_range : null
           readonly property int rounded: range
             ? range.min + Math.round((liveValue - range.min) / range.step) * range.step : 0
-          width: parent.width
+          // The shell keeps half a knob free at both ends: start the track under the text.
+          x: -knobSize / 2
+          width: parent.width + knobSize
           bar: root.widget.bar
           minimum: range ? range.min : 0
           maximum: range ? range.max : 1
