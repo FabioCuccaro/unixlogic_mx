@@ -1,6 +1,6 @@
 # Interfaccia
 
-Scelta di Fabio (31 dicembre 2026): **finestra con il mouse al centro** più **pannello nella barra**. Il layout è approvato. L'aspetto della finestra è quello scelto il 1 gennaio 2027; il pannello ha ancora quello precedente.
+Scelta di Fabio (31 dicembre 2026): **finestra con il mouse al centro** più **pannello nella barra**. Il layout è approvato. L'aspetto, "Cruscotto", è quello scelto il 1 gennaio 2027 e vale per entrambi.
 
 Le immagini usano dati di esempio e il tema Tokyo Night.
 
@@ -8,7 +8,9 @@ Le immagini usano dati di esempio e il tema Tokyo Night.
 
 ![Pannello](interfaccia/pannello.png)
 
-Serve ogni giorno. Dall'alto: disegno del mouse, batteria e carica; profilo attivo e se è automatico; velocità; modalità della rotella; riepilogo dei pulsanti; apertura della finestra.
+Serve ogni giorno. Dall'alto: disegno del mouse, batteria ad anello e carica; velocità e modalità della rotella affiancate; profilo attivo, se è automatico, con il riepilogo dei pulsanti; apertura della finestra. Un errore nelle impostazioni compare in una scheda propria sotto la prima.
+
+La prima scheda prende il colore dello stato: verde in carica, avviso se scarica, errore se il servizio è fermo.
 
 Un clic su un pulsante del riepilogo apre la finestra con quel pulsante già selezionato. In fondo, "Apri le impostazioni" la apre senza cambiare selezione. Riaprirla da un altro workspace la porta in quello attivo.
 
@@ -25,7 +27,7 @@ Un clic su un pulsante del riepilogo apre la finestra con quel pulsante già sel
 
 Sulla barra verticale, stretta, "assente" e "errore" diventano × e !.
 
-La percentuale non è precisa: accanto ci sono quattro tacche e, dove c'è spazio, la parola "circa".
+La percentuale non è precisa: nel pannello e nella finestra la accompagna la parola "circa".
 
 Lo stato non è mai affidato al solo colore: c'è sempre un simbolo o una parola.
 
@@ -77,7 +79,7 @@ Comportamento:
 
 ## Disegno del mouse
 
-[`interfaccia/mouse.svg`](interfaccia/mouse.svg) è un disegno piatto e monocromo, a toni, scelto da Fabio il 1 gennaio 2027. Le due rotelle sono viste di tre quarti, come il mouse. È originale: segue le proporzioni dell'MX Master 3S ma non contiene immagini o loghi Logitech. La finestra ne usa una copia (`app/ui/`). Il pannello ha ancora il disegno a linee.
+[`interfaccia/mouse.svg`](interfaccia/mouse.svg) è un disegno piatto e monocromo, a toni, scelto da Fabio il 1 gennaio 2027. Le due rotelle sono viste di tre quarti, come il mouse. È originale: segue le proporzioni dell'MX Master 3S ma non contiene immagini o loghi Logitech. La finestra e il pannello ne usano una copia (`app/ui/` e `plugin/`).
 
 Tutti i colori seguono il tema. Nel file hanno i valori di Tokyo Night e vanno sostituiti prima di caricarlo:
 
@@ -112,4 +114,5 @@ Centro dei comandi nel riquadro di 360 × 480:
 - [x] Pagine Puntamento, Scorrimento, Easy-Switch e Impostazioni
 - [x] Finestra stretta o affiancata ad altre
 - [ ] Icone, spaziature e proporzioni, confrontate con i pannelli di Omarchy sul computer di Fabio
-- [ ] Pannello nella barra con lo stesso aspetto della finestra
+- [x] Pannello nella barra con lo stesso aspetto della finestra
+- [ ] Nuovo pannello provato nella barra vera
