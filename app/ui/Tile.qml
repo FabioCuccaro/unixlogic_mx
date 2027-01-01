@@ -5,7 +5,8 @@ Surface {
   id: root
   property string title
   property string icon
-  property string link: "Apri " + title
+  // What the title does, in words.
+  property string link
   default property alias content: body.data
   signal opened()
   Control {

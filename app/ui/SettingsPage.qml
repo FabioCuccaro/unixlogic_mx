@@ -2,31 +2,31 @@ import QtQuick
 
 FormPage {
   id: root
-  caption: "I colori seguono il tema di Omarchy"
+  caption: root.app.t("settings.caption")
 
   Card {
     theme: root.theme
     Setting {
       theme: root.theme
-      name: "File di configurazione"
-      hint: root.app.service.file || "Non disponibile"
+      name: root.app.t("settings.file")
+      hint: root.app.service.file || root.app.t("settings.nofile")
       last: true
       Row {
         spacing: 10
-        PushButton { theme: root.theme; name: "Apri"; enabled: root.app.service.file !== ""; onClicked: root.app.service.openFile() }
-        PushButton { theme: root.theme; name: "Rileggi"; enabled: root.app.service.online; onClicked: root.app.service.reload() }
+        PushButton { theme: root.theme; name: root.app.t("settings.openfile"); enabled: root.app.service.file !== ""; onClicked: root.app.service.openFile() }
+        PushButton { theme: root.theme; name: root.app.t("settings.reload"); enabled: root.app.service.online; onClicked: root.app.service.reload() }
       }
     }
   }
-  Label { theme: root.theme; text: "Profili"; strong: true; font.pixelSize: 16; color: root.theme.accent }
+  Label { theme: root.theme; text: root.app.t("settings.profiles"); strong: true; font.pixelSize: 16; color: root.theme.accent }
   Card {
     theme: root.theme
     Setting {
       visible: root.app.profiles.length === 0
       theme: root.theme
       last: true
-      name: "Nessun profilo"
-      hint: "Aggiungine uno con il + in alto, nella pagina Pulsanti"
+      name: root.app.t("settings.noprofile")
+      hint: root.app.t("settings.noprofile.hint")
     }
     Repeater {
       model: root.app.profiles
@@ -42,7 +42,7 @@ FormPage {
           // Asks once more, because a removed profile does not come back.
           property bool sure: false
           theme: root.theme
-          name: sure ? "Conferma" : "Rimuovi"
+          name: sure ? root.app.t("settings.confirm") : root.app.t("settings.remove")
           enabled: root.app.service.online
           onClicked: {
             if (!sure) { sure = true; return }
@@ -54,26 +54,26 @@ FormPage {
       }
     }
   }
-  Label { theme: root.theme; text: "Stato"; strong: true; font.pixelSize: 16; color: root.theme.accent }
+  Label { theme: root.theme; text: root.app.t("settings.state"); strong: true; font.pixelSize: 16; color: root.theme.accent }
   Card {
     theme: root.theme
     Setting {
       theme: root.theme
-      name: "Servizio"
-      hint: "Parla con il mouse ed esegue le azioni"
+      name: root.app.t("settings.service")
+      hint: root.app.t("settings.service.hint")
       Label {
         theme: root.theme
         strong: true
-        text: root.app.service.online ? "✓ Attivo" : "Fermo"
+        text: root.app.service.online ? root.app.t("settings.running") : root.app.t("settings.stopped")
         color: root.app.service.online ? root.theme.good : root.theme.bad
       }
     }
     Setting {
       theme: root.theme
-      name: "Profilo in uso adesso"
-      hint: "Cambia da solo con la finestra attiva"
+      name: root.app.t("settings.profile")
+      hint: root.app.t("settings.profile.hint")
       last: true
-      Label { theme: root.theme; strong: true; text: root.app.status && root.app.status.profile ? root.app.profileName(root.app.status.profile) : "Tutte" }
+      Label { theme: root.theme; strong: true; text: root.app.status && root.app.status.profile ? root.app.profileName(root.app.status.profile) : root.app.t("profile.all") }
     }
   }
 }

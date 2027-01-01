@@ -12,7 +12,7 @@ Item {
   readonly property bool gestures: value !== null && typeof value === "object"
   property string direction: "click"
   // An action that waits for its value to be typed.
-  property var pending: null
+  property string pending: ""
   readonly property string current: gestures ? value[direction] || "none" : value || "default"
   readonly property bool overridden: app.profile !== ""
     && app.own(wheel ? ["thumbwheel"] : ["buttons", control]) !== undefined
@@ -22,23 +22,23 @@ Item {
   readonly property string keptKey: app.profile + "/" + control
   // What would be lost, in words.
   readonly property var losses: gestures ? Actions.DIRECTIONS
-    .filter(entry => entry.key !== "click" && (value[entry.key] || "none") !== "none")
-    .map(entry => entry.name + ": " + Actions.name(value[entry.key])) : []
+    .filter(key => key !== "click" && (value[key] || "none") !== "none")
+    .map(key => app.directionName(key) + ": " + app.actionName(value[key])) : []
 
-  onControlChanged: { direction = "click"; pending = null }
+  onControlChanged: { direction = "click"; pending = "" }
   onKeptKeyChanged: leaving = false
   onGesturesChanged: leaving = false
-  onDirectionChanged: pending = null
+  onDirectionChanged: pending = ""
 
   function choose(action) {
-    pending = null
+    pending = ""
     if (gestures) app.change(["buttons", control], Object.assign({}, value, { [direction]: action }))
     else app.change(["buttons", control], action)
   }
   function useGestures(on) {
     if (on === gestures) { leaving = false; return }
     if (!on && losses.length > 0 && !leaving) { leaving = true; return }
-    pending = null
+    pending = ""
     if (!on) app.kept = Object.assign({}, app.kept, { [keptKey]: value })
     // The click keeps the action the button had, unless the mouse handles it.
     app.change(["buttons", control], on
@@ -53,7 +53,7 @@ Item {
     id: title
     theme: root.theme
     width: parent.width
-    text: Actions.CONTROLS.find(entry => entry.key === root.control).name
+    text: root.app.controlName(root.control)
     font.pixelSize: 20
     strong: true
   }
@@ -64,8 +64,8 @@ Item {
     width: parent.width
     theme: root.theme
     stretch: true
-    name: "Tipo"
-    options: [{ value: false, name: "Azione" }, { value: true, name: "Gesti" }]
+    name: root.app.t("editor.kind")
+    options: [{ value: false, name: root.app.t("editor.action") }, { value: true, name: root.app.t("action.gestures") }]
     value: root.gestures
     onPicked: value => root.useGestures(value)
   }
@@ -111,7 +111,7 @@ Item {
               theme: root.theme
               checked: root.direction === cell.modelData
               readonly property string action: root.gestures ? root.value[cell.modelData] || "none" : "none"
-              name: visible ? Actions.DIRECTIONS.find(entry => entry.key === cell.modelData).name + ": " + Actions.name(action) : ""
+              name: visible ? root.app.directionName(cell.modelData) + ": " + root.app.actionName(action) : ""
               onClicked: root.direction = cell.modelData
               Surface {
                 anchors.fill: parent
@@ -131,7 +131,7 @@ Item {
                 y: 27
                 height: 34
                 theme: root.theme
-                text: Actions.name(parent.action)
+                text: root.app.actionName(parent.action)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.Wrap
@@ -149,14 +149,14 @@ Item {
         width: parent.width
         topPadding: 14
         bottomPadding: 4
-        text: root.direction === "click" ? "Clic, senza muovere il mouse"
-          : "Tieni premuto e muovi: " + Actions.DIRECTIONS.find(entry => entry.key === root.direction).name.toLowerCase()
+        text: root.direction === "click" ? root.app.t("editor.click")
+          : root.app.t("editor.hold").arg(root.app.directionName(root.direction).toLowerCase())
         color: root.theme.quiet
         font.pixelSize: 13
       }
 
       Repeater {
-        model: root.wheel ? Actions.THUMBWHEEL : []
+        model: root.wheel ? root.app.wheelChoices : []
         Choice {
           required property var modelData
           theme: root.theme
@@ -173,9 +173,9 @@ Item {
           required property string modelData
           theme: root.theme
           width: column.width
-          name: Actions.name(modelData, modelData === "default" ? root.control : "")
+          name: root.app.actionName(modelData, modelData === "default" ? root.control : "")
             // The thumb has no name of its own for what the mouse does.
-            + (modelData === "default" && Actions.DEFAULTS[root.control] !== Actions.NAMES.default ? " (predefinita)" : "")
+            + (modelData === "default" && root.control !== "thumb" ? " " + root.app.t("editor.default") : "")
           checked: root.current === modelData
           onClicked: root.choose(modelData)
         }
@@ -184,16 +184,16 @@ Item {
         model: root.wheel ? [] : Actions.WITH_VALUE
         Column {
           id: typed
-          required property var modelData
-          readonly property bool active: Actions.kind(root.current) === modelData.kind
-          // Not the same object: the list hands out copies.
-          readonly property bool open: root.pending !== null && root.pending.kind === modelData.kind
+          required property string modelData
+          readonly property string title: root.app.t("value." + modelData)
+          readonly property bool active: Actions.kind(root.current) === modelData
+          readonly property bool open: root.pending === modelData
           width: column.width
           onHeightChanged: if (open) list.reveal(typed)
           Choice {
             theme: root.theme
             width: parent.width
-            name: typed.modelData.name + (typed.active ? ": " + Actions.argument(root.current) : "")
+            name: typed.title + (typed.active ? ": " + Actions.argument(root.current) : "")
             checked: typed.active
             onClicked: {
               root.pending = typed.modelData
@@ -206,9 +206,9 @@ Item {
             visible: typed.open
             theme: root.theme
             width: parent.width
-            name: typed.modelData.name
-            hint: typed.modelData.hint
-            onAccepted: text => root.choose(typed.modelData.kind + ":" + text)
+            name: typed.title
+            hint: root.app.t("value." + typed.modelData + ".hint")
+            onAccepted: text => root.choose(typed.modelData + ":" + text)
           }
         }
       }
@@ -232,7 +232,7 @@ Item {
     Label {
       theme: root.theme
       width: parent.width
-      text: "Vuoi togliere i gesti?"
+      text: root.app.t("editor.leave")
       strong: true
       font.pixelSize: 16
       wrapMode: Text.Wrap
@@ -242,20 +242,20 @@ Item {
       width: parent.width
       wrapMode: Text.Wrap
       elide: Text.ElideNone
-      text: "Resta solo il clic: " + Actions.name(root.gestures ? root.value.click || "default" : "default", root.control) + ".\nSi perdono:\n"
-        + root.losses.map(line => "· " + line).join("\n")
+      text: root.app.t("editor.leave.text").arg(root.app.actionName(root.gestures ? root.value.click || "default" : "default", root.control))
+        + "\n" + root.losses.map(line => "· " + line).join("\n")
     }
     PushButton {
       theme: root.theme
       width: parent.width
       primary: true
-      name: "Tieni i gesti"
+      name: root.app.t("editor.leave.no")
       onClicked: root.leaving = false
     }
     PushButton {
       theme: root.theme
       width: parent.width
-      name: "Togli i gesti"
+      name: root.app.t("editor.leave.yes")
       onClicked: root.useGestures(false)
     }
   }
@@ -268,7 +268,7 @@ Item {
       anchors { left: parent.left; right: inherit.visible ? inherit.left : undo.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
       visible: !inherit.visible
       theme: root.theme
-      text: "Vale subito"
+      text: root.app.t("editor.applies")
       color: root.theme.quiet
       font.pixelSize: 12
     }
@@ -277,7 +277,7 @@ Item {
       visible: root.overridden
       theme: root.theme
       implicitHeight: 40
-      name: "Come in Tutte"
+      name: root.app.t("editor.inherit")
       onClicked: root.app.change(root.wheel ? ["thumbwheel"] : ["buttons", root.control], undefined)
     }
     PushButton {
@@ -286,7 +286,7 @@ Item {
       theme: root.theme
       implicitHeight: 40
       enabled: root.app.history.length > 0
-      name: "Annulla"
+      name: root.app.t("editor.undo")
       onClicked: root.app.undo()
     }
   }

@@ -34,7 +34,7 @@ impl Session {
         let table = device
             .enumerate_features()
             .await?
-            .ok_or("il mouse non espone l'elenco delle funzioni")?;
+            .ok_or("the mouse does not list its features")?;
         let features = (1u8..)
             .zip(table)
             .map(|(index, feature)| FeatureEntry {

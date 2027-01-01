@@ -16,6 +16,7 @@ Item {
     visible: root.width >= 380
     theme: root.theme
     svg: root.app.drawing
+    name: root.app.t("drawing")
     width: root.width < 520 ? 135 : 180
     height: implicitHeight
     y: (root.height - height) / 2
@@ -29,13 +30,13 @@ Item {
       model: Actions.CONTROLS
       Control {
         id: line
-        required property var modelData
+        required property string modelData
         theme: root.theme
-        name: modelData.name + ": " + root.app.describe(modelData.key)
-        checked: root.selected === modelData.key
+        name: root.app.controlName(modelData) + ": " + root.app.describe(modelData)
+        checked: root.selected === modelData
         width: parent.width
         height: 43
-        onClicked: root.picked(modelData.key)
+        onClicked: root.picked(modelData)
         Surface {
           visible: line.checked
           anchors { fill: parent; margins: 1 }
@@ -50,7 +51,7 @@ Item {
           width: Math.min(implicitWidth, parent.width * 0.52)
           anchors.verticalCenter: parent.verticalCenter
           theme: root.theme
-          text: line.modelData.name
+          text: root.app.controlName(line.modelData)
           color: root.theme.quiet
           font.pixelSize: 13
         }
@@ -58,7 +59,7 @@ Item {
           anchors { left: lineName.right; right: parent.right; leftMargin: 10; rightMargin: 12; verticalCenter: parent.verticalCenter }
           horizontalAlignment: Text.AlignRight
           theme: root.theme
-          text: root.app.describe(line.modelData.key)
+          text: root.app.describe(line.modelData)
           strong: true
           font.pixelSize: 13
         }

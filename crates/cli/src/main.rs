@@ -9,13 +9,25 @@ use std::{
 };
 
 use unixlogic_core::{
-    config::{Config, EXAMPLE},
+    config::{self, Config},
     model::MX_MASTER_3S,
     paths,
     protocol::{Charge, Request, Response, Status},
+    say,
 };
 
-const USAGE: &str = "\
+fn usage() -> String {
+    say!(
+        "\
+Usage: unixlogicctl <command>
+
+  status [--json]   mouse, battery, DPI and any errors
+  dpi VALUE         changes the speed and saves it
+  wheel MODE        ratchet, smartshift or free, and saves it
+  reload            reads the configuration again
+  check [file]      checks the configuration without applying it
+  init              writes an example configuration, if there is none",
+        "\
 Uso: unixlogicctl <comando>
 
   status [--json]   mouse, batteria, DPI ed eventuali errori
@@ -23,7 +35,9 @@ Uso: unixlogicctl <comando>
   wheel MODO        ratchet (scatti), smartshift o free (libera), e lo salva
   reload            rilegge la configurazione
   check [file]      controlla la configurazione senza applicarla
-  init              crea una configurazione di esempio, se non esiste";
+  init              crea una configurazione di esempio, se non esiste"
+    )
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -40,28 +54,37 @@ fn main() -> ExitCode {
         ["check", file] => check(Path::new(file)),
         ["init"] => init(),
         _ => {
-            eprintln!("{USAGE}");
+            eprintln!("{}", usage());
             return ExitCode::from(2);
         }
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("Errore: {error}");
+            eprintln!("{}: {error}", say!("Error", "Errore"));
             ExitCode::FAILURE
         }
     }
 }
 
 fn config_file() -> Result<PathBuf, String> {
-    paths::config_file().ok_or_else(|| "HOME non impostata".into())
+    paths::config_file().ok_or_else(|| say!("HOME is not set", "HOME non impostata"))
 }
 
 /// Sends one request and returns the answer.
 fn call(request: Request) -> Result<Response, String> {
-    let path = paths::socket().ok_or("XDG_RUNTIME_DIR non impostata")?;
-    let mut stream = UnixStream::connect(path)
-        .map_err(|_| "il servizio non risponde. Avvialo con: systemctl --user start unixlogicd")?;
+    let path = paths::socket().ok_or_else(|| {
+        say!(
+            "XDG_RUNTIME_DIR is not set",
+            "XDG_RUNTIME_DIR non impostata"
+        )
+    })?;
+    let mut stream = UnixStream::connect(path).map_err(|_| {
+        say!(
+            "the service does not answer. Start it with: systemctl --user start unixlogicd",
+            "il servizio non risponde. Avvialo con: systemctl --user start unixlogicd"
+        )
+    })?;
     let exchange = || -> io::Result<Response> {
         let mut line = serde_json::to_string(&request)?;
         line.push('\n');
@@ -78,7 +101,10 @@ fn call(request: Request) -> Result<Response, String> {
 
 fn status(json: bool) -> Result<(), String> {
     let Response::Status(status) = call(Request::Status)? else {
-        return Err("risposta inattesa dal servizio".into());
+        return Err(say!(
+            "unexpected answer from the service",
+            "risposta inattesa dal servizio"
+        ));
     };
     if json {
         println!(
@@ -93,47 +119,59 @@ fn status(json: bool) -> Result<(), String> {
 
 fn describe(status: &Status) -> String {
     let mut text = match &status.mouse {
-        None => "Mouse: scollegato\n".to_owned(),
+        None => say!("Mouse: disconnected\n", "Mouse: scollegato\n"),
         Some(mouse) => {
-            let battery = mouse.battery.map_or("sconosciuta".to_owned(), |battery| {
-                let state = match battery.state {
-                    Charge::Discharging => "",
-                    Charge::Charging => ", in carica",
-                    Charge::Full => ", carica completa",
-                    Charge::Error => ", errore di carica",
-                };
-                format!("{}%{state}", battery.percent)
-            });
+            let battery = mouse.battery.map_or_else(
+                || say!("unknown", "sconosciuta"),
+                |battery| {
+                    let state = match battery.state {
+                        Charge::Discharging => String::new(),
+                        Charge::Charging => say!(", charging", ", in carica"),
+                        Charge::Full => say!(", fully charged", ", carica completa"),
+                        Charge::Error => say!(", charging error", ", errore di carica"),
+                    };
+                    format!("{}%{state}", battery.percent)
+                },
+            );
             let dpi = mouse
                 .dpi
-                .map_or("sconosciuti".to_owned(), |dpi| dpi.to_string());
-            format!("Mouse: {}\nBatteria: {battery}\nDPI: {dpi}\n", mouse.model)
+                .map_or_else(|| say!("unknown", "sconosciuti"), |dpi| dpi.to_string());
+            say!("Mouse: {}\nBattery: {battery}\nDPI: {dpi}\n", "Mouse: {}\nBatteria: {battery}\nDPI: {dpi}\n"; mouse.model)
         }
     };
-    text += &format!("Profilo: {}\n", status.profile.as_deref().unwrap_or("base"));
+    text += &say!("Profile: {}\n", "Profilo: {}\n"; status.profile.as_deref().unwrap_or("base"));
     if let Some(error) = &status.config_error {
-        text += &format!("Configurazione: {error}\n");
+        text += &say!("Configuration: {error}\n", "Configurazione: {error}\n");
     }
     text
 }
 
 fn dpi(value: &str) -> Result<(), String> {
-    let value = value
-        .parse()
-        .map_err(|_| format!("\"{value}\" non è un numero valido"))?;
+    let value = value.parse().map_err(|_| {
+        say!(
+            "\"{value}\" is not a valid number",
+            "\"{value}\" non è un numero valido"
+        )
+    })?;
     call(Request::SetDpi { value }).map(drop)
 }
 
 fn reload() -> Result<(), String> {
     call(Request::Reload)?;
-    println!("Configurazione ricaricata.");
+    println!(
+        "{}",
+        say!("Configuration reloaded.", "Configurazione ricaricata.")
+    );
     Ok(())
 }
 
 fn check(path: &Path) -> Result<(), String> {
     let text = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
     Config::parse(&text, &MX_MASTER_3S).map_err(|error| format!("{}: {error}", path.display()))?;
-    println!("Configurazione valida.");
+    println!(
+        "{}",
+        say!("The configuration is valid.", "Configurazione valida.")
+    );
     Ok(())
 }
 
@@ -144,12 +182,12 @@ fn init() -> Result<(), String> {
             fs::create_dir_all(dir)?;
         }
         // Fails if the file exists: never overwrite the user's settings.
-        fs::File::create_new(&path)?.write_all(EXAMPLE.as_bytes())
+        fs::File::create_new(&path)?.write_all(config::example().as_bytes())
     };
     write().map_err(|error| match error.kind() {
-        io::ErrorKind::AlreadyExists => format!("{} esiste già", path.display()),
+        io::ErrorKind::AlreadyExists => say!("{} already exists", "{} esiste già"; path.display()),
         _ => format!("{}: {error}", path.display()),
     })?;
-    println!("Creata {}", path.display());
+    println!("{}", say!("Created {}", "Creata {}"; path.display()));
     Ok(())
 }

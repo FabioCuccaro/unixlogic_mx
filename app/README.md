@@ -6,14 +6,15 @@ Finestra delle impostazioni (fase 4), come in [INTERFACCIA.md](../docs/INTERFACC
 omarchy-shell shell toggle io.github.fabiocuccaro.unixlogic-mx '{}'                  # con il servizio
 omarchy-shell shell summon io.github.fabiocuccaro.unixlogic-mx '{"control":"thumb"}' # con un pulsante già scelto
 QML_XHR_ALLOW_FILE_READ=1 qml6 app/preview/Preview.qml # con dati di prova
-/usr/lib/qt6/bin/qmltestrunner -input app/tests         # test (su Arch; senza percorso è quello di Qt 5)
+QML_XHR_ALLOW_FILE_READ=1 /usr/lib/qt6/bin/qmltestrunner -input app/tests # test (su Arch; senza percorso è quello di Qt 5)
 ```
 
 | Cartella | Contenuto |
 | --- | --- |
 | `SettingsWindow.qml`, `Service.qml`, `ThemeFile.qml`, `OpenApps.qml` | collegamento a Quickshell: finestra, socket, tema, applicazioni aperte |
 | `ui/` | l'interfaccia, senza dipendenze da Quickshell o Omarchy |
-| `preview/` | servizio simulato |
+| `i18n/` | i testi in inglese e in italiano: una chiave nuova va in entrambi i file |
+| `preview/` | servizio e testi senza la shell |
 | `tests/` | test con il servizio simulato |
 
 `ui/mouse.svg` è una copia di `docs/interfaccia/mouse.svg`.

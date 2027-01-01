@@ -57,8 +57,8 @@ Item {
           id: input
           theme: root.theme
           width: parent.width
-          name: "Classe della finestra"
-          hint: "Cerca, o scrivi la classe"
+          name: root.app.t("add.class")
+          hint: root.app.t("add.hint")
           onAccepted: root.add(root.choice)
         }
         Label {
@@ -70,10 +70,10 @@ Item {
           font.pixelSize: 13
           readonly property bool unsure: !root.known && root.found.length !== 1
           color: unsure ? root.theme.warning : root.theme.quiet
-          text: unsure ? "Nessuna finestra aperta ha la classe \"" + root.typed + "\". Se non è esatta, il profilo non si attiverà mai. Invio lo aggiunge lo stesso."
-            : "Invio aggiunge " + root.choice
+          text: unsure ? root.app.t("add.unsure").arg(root.typed)
+            : root.app.t("add.enter").arg(root.choice)
         }
-        Label { theme: root.theme; width: parent.width; text: "Applicazioni aperte"; strong: true; font.pixelSize: 16 }
+        Label { theme: root.theme; width: parent.width; text: root.app.t("add.open"); strong: true; font.pixelSize: 16 }
         Column {
           width: parent.width
           Repeater {
@@ -102,7 +102,7 @@ Item {
             visible: root.found.length === 0
             theme: root.theme
             width: parent.width
-            text: root.typed === "" ? "Nessuna senza profilo" : "Nessuna corrisponde"
+            text: root.typed === "" ? root.app.t("add.none") : root.app.t("add.nomatch")
             color: root.theme.quiet
           }
         }

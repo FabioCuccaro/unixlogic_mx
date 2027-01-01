@@ -3,7 +3,7 @@ import QtQuick
 FormPage {
   id: root
   readonly property var range: app.mouse && app.mouse.dpi_range ? app.mouse.dpi_range : { min: 200, max: 8000, step: 50 }
-  caption: "Sensore ottico,\nda " + range.min + " a " + range.max + " DPI"
+  caption: root.app.t("pointer.caption").arg(range.min).arg(range.max)
 
   Card {
     theme: root.theme
@@ -13,8 +13,8 @@ FormPage {
       Column {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - number.width - 16
-        Label { theme: root.theme; width: parent.width; text: "Velocità del puntatore"; strong: true }
-        Label { theme: root.theme; width: parent.width; text: "A passi di " + root.range.step; color: root.theme.quiet; font.pixelSize: 13 }
+        Label { theme: root.theme; width: parent.width; text: root.app.t("pointer.speed"); strong: true }
+        Label { theme: root.theme; width: parent.width; text: root.app.t("pointer.step").arg(root.range.step); color: root.theme.quiet; font.pixelSize: 13 }
       }
       Label {
         id: number
@@ -29,7 +29,7 @@ FormPage {
       id: dial
       width: parent.width
       theme: root.theme
-      name: "Velocità del puntatore"
+      name: root.app.t("pointer.speed")
       enabled: root.app.service.online
       from: root.range.min
       to: root.range.max
@@ -52,7 +52,7 @@ FormPage {
       horizontalAlignment: Text.AlignHCenter
       wrapMode: Text.Wrap
       theme: root.theme
-      text: "Muovi qui il mouse per provare la velocità"
+      text: root.app.t("pointer.try")
       color: root.theme.quiet
     }
   }

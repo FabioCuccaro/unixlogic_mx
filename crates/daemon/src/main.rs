@@ -11,7 +11,7 @@ fn main() -> ExitCode {
     match service::run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("Errore: {error}");
+            eprintln!("Error: {error}");
             ExitCode::FAILURE
         }
     }

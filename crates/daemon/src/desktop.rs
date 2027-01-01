@@ -11,7 +11,7 @@ use std::{
 };
 
 use async_channel::{Receiver, Sender};
-use unixlogic_core::{action::Workspace, battery::Alert};
+use unixlogic_core::{action::Workspace, battery::Alert, say};
 
 /// Pause before looking for Hyprland again after losing it.
 const RECONNECT: Duration = Duration::from_secs(2);
@@ -23,7 +23,7 @@ pub fn watch_focus() -> Receiver<String> {
     thread::spawn(move || {
         while !sender.is_closed() {
             if let Err(error) = follow_focus(&sender) {
-                eprintln!("Finestra attiva non leggibile: {error}");
+                eprintln!("Cannot read the focused window: {error}");
             }
             thread::sleep(RECONNECT);
         }
@@ -33,7 +33,7 @@ pub fn watch_focus() -> Receiver<String> {
 
 fn follow_focus(sender: &Sender<String>) -> io::Result<()> {
     let variable =
-        |name| env::var_os(name).ok_or_else(|| io::Error::other(format!("{name} non impostata")));
+        |name| env::var_os(name).ok_or_else(|| io::Error::other(format!("{name} is not set")));
     let path = PathBuf::from(variable("XDG_RUNTIME_DIR")?)
         .join("hypr")
         .join(variable("HYPRLAND_INSTANCE_SIGNATURE")?)
@@ -65,16 +65,22 @@ pub fn notify_battery(alert: Alert, percent: u8) -> io::Result<()> {
     let (urgency, title, text) = match alert {
         Alert::Low => (
             "critical",
-            "Batteria del mouse scarica",
-            format!("È circa al {percent}%: collega il cavo di ricarica."),
+            say!("Mouse battery low", "Batteria del mouse scarica"),
+            say!(
+                "{percent}% left: connect the charging cable.",
+                "È al {percent}%: collega il cavo di ricarica."
+            ),
         ),
         Alert::Full => (
             "normal",
-            "Mouse carico",
-            "Puoi scollegare il cavo di ricarica.".to_owned(),
+            say!("Mouse charged", "Mouse carico"),
+            say!(
+                "You can disconnect the charging cable.",
+                "Puoi scollegare il cavo di ricarica."
+            ),
         ),
     };
-    spawn(Command::new("notify-send").args(["-a", "UnixLogic MX", "-u", urgency, title, &text]))
+    spawn(Command::new("notify-send").args(["-a", "UnixLogic MX", "-u", urgency, &title, &text]))
 }
 
 pub fn focus_workspace(workspace: Workspace) -> io::Result<()> {

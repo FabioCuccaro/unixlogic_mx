@@ -8,7 +8,7 @@ Manage a Logitech MX Master 3S from [Omarchy](https://omarchy.org): what each bu
 - **In the settings window:** an action for every button, four gestures and a click for the thumb button, wheel and thumb wheel, and profiles that follow the application in use. Changes apply at once and can be undone.
 - **Behind them:** `unixlogicd`, a small user service written in Rust. It is the only part that talks to the mouse, and it never runs as root.
 
-> **Status: early (0.1.0).** Tested on one mouse, an MX Master 3S over Bluetooth. USB receivers and other models are not supported yet. The panel is in English and Italian; the settings window and the messages of the service are only in Italian for now.
+> **Status: early (0.1.0).** Tested on one mouse, an MX Master 3S over Bluetooth. USB receivers and other models are not supported yet. In English and Italian, following the language chosen in Omarchy.
 
 ## Requirements
 

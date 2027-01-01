@@ -1,18 +1,18 @@
-# UnixLogic MX. Dopo una modifica: unixlogicctl reload
+# UnixLogic MX. After a change: unixlogicctl reload
 #
-# Azioni: default, none, volume-up, volume-down, mute, play-pause, next-track,
+# Actions: default, none, volume-up, volume-down, mute, play-pause, next-track,
 #   previous-track, workspace-next, workspace-previous, workspace:3, menu,
 #   menu:system, key:CTRL+C, command:omarchy-capture-screenshot
-# I pulsanti non elencati, o con "default", restano come sul mouse.
+# Buttons that are not listed, or set to "default", stay as on the mouse.
 
 [buttons]
-# middle, top, forward, back, thumb. Sinistro e destro non si possono cambiare.
+# middle, top, forward, back, thumb. Left and right cannot be changed.
 forward = "volume-up"
 back = "volume-down"
 thumb = { click = "menu", left = "workspace-previous", right = "workspace-next" }
 
 [gestures]
-# Movimento necessario perché una pressione diventi un gesto.
+# How far to move before a press becomes a gesture.
 distance = 200
 
 [pointer]
@@ -20,15 +20,15 @@ distance = 200
 
 [wheel]
 # invert = false
-# mode = "ratchet"     # "ratchet" a scatti, "free" libera
-# smartshift = 10      # da 1 a 255; 255 = la rotella non si libera mai
+# mode = "ratchet"     # "ratchet" in steps, "free" without
+# smartshift = 10      # from 1 to 255; 255 = the wheel never turns free
 
 [thumbwheel]
 # invert = false
 # left = "previous-track"
 # right = "next-track"
 
-# Un profilo cambia solo le voci che elenca, per le applicazioni indicate.
+# A profile changes only the entries it lists, for the applications it names.
 # [profiles.browser]
 # apps = ["brave-browser"]
 # buttons.back = "default"

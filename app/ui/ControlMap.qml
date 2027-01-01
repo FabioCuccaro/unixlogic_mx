@@ -30,6 +30,7 @@ Item {
     id: drawing
     theme: root.theme
     svg: root.app.drawing
+    name: root.app.t("drawing")
     width: root.drawingWidth
     height: implicitHeight
     x: (root.width - width) / 2
@@ -40,14 +41,14 @@ Item {
     model: Actions.CONTROLS
     Item {
       id: entry
-      required property var modelData
-      readonly property var place: root.places[modelData.key]
-      readonly property bool current: root.selected === modelData.key
+      required property string modelData
+      readonly property var place: root.places[modelData]
+      readonly property bool current: root.selected === modelData
       readonly property color tone: current || label.hovered ? root.theme.accent : root.theme.trace
       // The side of the control that faces its label.
       readonly property point target: {
-        const center = drawing.center(modelData.key)
-        const side = (drawing.places[modelData.key].width / 2 + 3) * drawing.unit
+        const center = drawing.center(modelData)
+        const side = (drawing.places[modelData].width / 2 + 3) * drawing.unit
         return Qt.point(drawing.x + center.x + (place.right ? side : -side), drawing.y + center.y)
       }
       readonly property real middle: root.rowY(place)
@@ -76,7 +77,7 @@ Item {
       Control {
         id: label
         theme: root.theme
-        name: entry.modelData.name + ": " + root.app.describe(entry.modelData.key)
+        name: root.app.controlName(entry.modelData) + ": " + root.app.describe(entry.modelData)
         checked: entry.current
         width: root.labelWidth
         height: 54
@@ -85,7 +86,7 @@ Item {
                              : Math.max(0, drawing.x - 90 - width)
         y: entry.middle - height / 2
         focusRadius: 14
-        onClicked: root.picked(entry.modelData.key)
+        onClicked: root.picked(entry.modelData)
         Surface {
           anchors.fill: parent
           theme: root.theme
@@ -95,8 +96,8 @@ Item {
         }
         Column {
           anchors { left: parent.left; right: parent.right; margins: 12; verticalCenter: parent.verticalCenter }
-          Label { theme: root.theme; width: parent.width; text: entry.modelData.name; color: root.theme.quiet; font.pixelSize: 12 }
-          Label { theme: root.theme; width: parent.width; text: root.app.describe(entry.modelData.key); strong: true; font.pixelSize: 13 }
+          Label { theme: root.theme; width: parent.width; text: root.app.controlName(entry.modelData); color: root.theme.quiet; font.pixelSize: 12 }
+          Label { theme: root.theme; width: parent.width; text: root.app.describe(entry.modelData); strong: true; font.pixelSize: 13 }
         }
       }
     }

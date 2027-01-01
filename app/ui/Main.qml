@@ -9,6 +9,8 @@ FocusScope {
   required property var theme
   // The text of mouse.svg, also from outside: plain QML may not read files.
   property string drawing: ""
+  // The texts by key, in the language of the user: a file of app/i18n.
+  property var words: ({})
 
   // The applications open now, as { app, name }: the class of the window and a
   // name to show, which may be empty.
@@ -23,18 +25,15 @@ FocusScope {
   property var kept: ({})
 
   readonly property bool narrow: width < 1080
-  readonly property var pages: [
-    { key: "home", name: "Panoramica" }, { key: "buttons", name: "Pulsanti" }, { key: "pointer", name: "Puntamento" },
-    { key: "scroll", name: "Scorrimento" }, { key: "hosts", name: "Easy-Switch" },
-    { key: "settings", name: "Impostazioni" }
-  ]
+  readonly property var pages: ["home", "buttons", "pointer", "scroll", "hosts", "settings"]
+    .map(key => ({ key: key, name: t("page." + key) }))
   readonly property bool perApp: page === "buttons" || page === "pointer" || page === "scroll"
   readonly property var config: service.config || ({})
   readonly property var profiles: Object.keys(config.profiles || {})
   readonly property var status: service.online ? service.status : null
   readonly property var mouse: status && status.mouse ? status.mouse : null
-  readonly property string problem: !service.online ? "Il servizio non risponde. Le modifiche non sono possibili."
-    : service.failure || (status && status.config_error) || (!mouse ? "Mouse scollegato: le modifiche valgono da quando torna." : "")
+  readonly property string problem: !service.online ? root.t("notice.service")
+    : service.failure || (status && status.config_error) || (!mouse ? root.t("notice.mouse") : "")
 
   readonly property var battery: mouse && mouse.battery ? mouse.battery : null
   readonly property bool plugged: battery !== null && (battery.state === "charging" || battery.state === "full")
@@ -79,16 +78,35 @@ FocusScope {
     return value === undefined ? "default" : value
   }
 
+  // The text for a key of app/i18n, or the key itself if it is missing.
+  function t(key) { return words[key] || key }
+
+  function controlName(key) { return t("control." + key) }
+  function directionName(key) { return t("direction." + key) }
+  // An action of the file; with `control`, the default one says what the mouse does.
+  function actionName(action, control) {
+    if (action === "default" && control) return t("default." + control)
+    if (Actions.LIST.indexOf(action) >= 0) return t("action." + action)
+    const argument = Actions.argument(action)
+    switch (Actions.kind(action)) {
+      case "workspace": return t("action.workspace").arg(argument)
+      case "menu": return t("action.menu-page").arg(argument)
+      default: return argument
+    }
+  }
   // What a control does, in words.
   function describe(key) {
     if (key === "thumbwheel") {
       const choice = Actions.thumbwheel(effective(["thumbwheel"]))
-      const found = Actions.THUMBWHEEL.find(entry => entry.value === choice)
-      return choice === "scroll" ? Actions.DEFAULTS.thumbwheel : found ? found.name : "Personale"
+      return choice === "scroll" ? t("default.thumbwheel") : choice === "custom" ? t("action.custom") : t("thumbwheel." + choice)
     }
     const value = button(key)
-    return typeof value === "string" ? Actions.name(value, key) : "Gesti"
+    return typeof value === "string" ? actionName(value, key) : t("action.gestures")
   }
+  // What the thumb wheel can do, to choose from.
+  readonly property var wheelChoices: Actions.THUMBWHEEL
+    .map(entry => Object.assign({ name: t("thumbwheel." + entry.value) }, entry))
+
   // How many things a profile does in its own way.
   function differences(profile) {
     if (profile === "") return 0
@@ -187,7 +205,7 @@ FocusScope {
       anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
       implicitHeight: 36
       theme: root.theme
-      name: "Riavvia il servizio"
+      name: root.t("notice.restart")
       onClicked: root.service.restart()
     }
   }

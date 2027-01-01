@@ -31,7 +31,8 @@ Item {
       Tile {
         id: buttons
         theme: root.theme
-        title: "Pulsanti"
+        title: root.app.t("page.buttons")
+        link: root.app.t("home.open").arg(title)
         icon: "buttons"
         color: root.theme.tint(root.theme.accent)
         x: root.margin
@@ -65,7 +66,7 @@ Item {
         width: root.columns === 3 ? root.third : root.columns === 2 ? root.half : root.inner
         height: root.columns === 2 ? 224 : 184
         Accessible.role: Accessible.Grouping
-        Accessible.name: "Batteria"
+        Accessible.name: root.app.t("home.battery")
         readonly property bool stacked: width < 340
         Ring {
           id: ring
@@ -86,8 +87,6 @@ Item {
               font.pixelSize: power.stacked ? 26 : 32
               strong: true
             }
-            // The mouse only knows its charge in steps.
-            Label { visible: root.battery !== null; anchors.horizontalCenter: parent.horizontalCenter; theme: root.theme; text: "circa"; color: root.theme.quiet; font.pixelSize: 13 }
           }
         }
         Column {
@@ -104,9 +103,9 @@ Item {
               strong: true
               font.pixelSize: 17
               color: power.tone
-              text: !root.app.service.online ? "Servizio fermo" : !root.mouse ? "Scollegato" : !root.battery ? "Sconosciuta"
-                : root.battery.state === "full" ? "Carica completa" : root.battery.state === "charging" ? "In carica"
-                : root.app.low ? "Batteria scarica" : "In uso"
+              text: !root.app.service.online ? root.app.t("home.stopped") : !root.mouse ? root.app.t("home.away") : !root.battery ? root.app.t("home.unknown")
+                : root.battery.state === "full" ? root.app.t("battery.full") : root.battery.state === "charging" ? root.app.t("home.charging")
+                : root.app.low ? root.app.t("home.low") : root.app.t("home.discharging")
             }
           }
           Label {
@@ -117,8 +116,8 @@ Item {
             maximumLineCount: power.stacked ? 2 : 3
             color: root.theme.quiet
             visible: text !== ""
-            text: !root.battery ? "" : root.battery.state === "full" ? "Puoi staccare il cavo."
-              : root.battery.state === "charging" ? "Ti avviso quando puoi staccare il cavo." : root.app.low ? "Collega il cavo." : ""
+            text: !root.battery ? "" : root.battery.state === "full" ? root.app.t("home.full.hint")
+              : root.battery.state === "charging" ? root.app.t("home.charging.hint") : root.app.low ? root.app.t("home.low.hint") : ""
           }
         }
       }
@@ -126,7 +125,8 @@ Item {
       Tile {
         id: pointer
         theme: root.theme
-        title: "Puntamento"
+        title: root.app.t("page.pointer")
+        link: root.app.t("home.open").arg(title)
         icon: "pointer"
         x: root.columns === 2 ? power.x + power.width + root.gap : power.x
         y: root.columns === 2 ? power.y : power.y + power.height + root.gap
@@ -155,9 +155,9 @@ Item {
       Tile {
         id: wheel
         theme: root.theme
-        title: "Rotella"
+        title: root.app.t("home.wheel")
         icon: "scroll"
-        link: "Apri Scorrimento"
+        link: root.app.t("home.open").arg(root.app.t("page.scroll"))
         color: root.theme.tint(root.theme.warning)
         x: root.margin
         y: root.columns === 3 ? buttons.y + buttons.height + root.gap : pointer.y + pointer.height + root.gap
@@ -168,7 +168,7 @@ Item {
         Label {
           id: mode
           theme: root.theme
-          text: ({ ratchet: "Scatti", smartshift: "SmartShift", free: "Libera" })[root.app.wheelMode]
+          text: ({ ratchet: root.app.t("wheel.ratchet"), smartshift: root.app.t("wheel.smartshift"), free: root.app.t("wheel.free") })[root.app.wheelMode]
           font.pixelSize: 24
           strong: true
         }
@@ -176,14 +176,14 @@ Item {
           visible: wheel.smart
           anchors { right: parent.right; baseline: mode.baseline }
           theme: root.theme
-          text: "soglia " + Math.round(threshold.shown)
+          text: root.app.t("home.threshold").arg(Math.round(threshold.shown))
         }
         Label {
           visible: !wheel.smart
           anchors { left: parent.left; right: parent.right; top: mode.bottom; topMargin: 12 }
           theme: root.theme
           wrapMode: Text.Wrap
-          text: root.app.wheelMode === "free" ? "Gira sempre senza scatti." : "Gira sempre a scatti."
+          text: root.app.wheelMode === "free" ? root.app.t("home.free") : root.app.t("home.ratchet")
           color: root.theme.quiet
         }
         Dial {
@@ -191,21 +191,22 @@ Item {
           visible: wheel.smart
           anchors { left: parent.left; right: parent.right; top: mode.bottom; topMargin: 12 }
           theme: root.theme
-          name: "Passaggio a libera"
+          name: root.app.t("wheel.threshold")
           enabled: root.app.service.online
           from: 1
           to: 50
           value: root.app.wheelThreshold
           onPicked: value => root.app.change(["wheel", "smartshift"], value)
         }
-        Label { visible: wheel.smart; anchors { left: parent.left; top: threshold.bottom; topMargin: 8 } theme: root.theme; text: "Basta poco"; color: root.theme.quiet; font.pixelSize: 13 }
-        Label { visible: wheel.smart; anchors { right: parent.right; top: threshold.bottom; topMargin: 8 } theme: root.theme; text: "Colpo deciso"; color: root.theme.quiet; font.pixelSize: 13 }
+        Label { visible: wheel.smart; anchors { left: parent.left; top: threshold.bottom; topMargin: 8 } theme: root.theme; text: root.app.t("wheel.light"); color: root.theme.quiet; font.pixelSize: 13 }
+        Label { visible: wheel.smart; anchors { right: parent.right; top: threshold.bottom; topMargin: 8 } theme: root.theme; text: root.app.t("home.firm"); color: root.theme.quiet; font.pixelSize: 13 }
       }
 
       Tile {
         id: hosts
         theme: root.theme
-        title: "Easy-Switch"
+        title: root.app.t("page.hosts")
+        link: root.app.t("home.open").arg(title)
         icon: "hosts"
         x: root.columns === 1 ? root.margin : wheel.x + wheel.width + root.gap
         y: root.columns === 1 ? wheel.y + wheel.height + root.gap : wheel.y
@@ -231,7 +232,7 @@ Item {
               Column {
                 anchors { left: parent.left; right: parent.right; margins: 10; verticalCenter: parent.verticalCenter }
                 Label { theme: root.theme; text: box.index + 1; strong: true; font.pixelSize: 20; color: box.current ? root.theme.overAccent : root.theme.foreground }
-                Label { theme: root.theme; width: parent.width; font.pixelSize: 12; text: box.current ? "Questo" : hosts.current ? "Altro" : "–"; color: box.current ? root.theme.overAccent : root.theme.quiet }
+                Label { theme: root.theme; width: parent.width; font.pixelSize: 12; text: box.current ? root.app.t("home.this") : hosts.current ? root.app.t("home.other") : "–"; color: box.current ? root.theme.overAccent : root.theme.quiet }
               }
             }
           }
@@ -239,7 +240,7 @@ Item {
         Label {
           anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
           theme: root.theme
-          text: "Si cambia da sotto il mouse"
+          text: root.app.t("home.switch")
           color: root.theme.quiet
           font.pixelSize: 13
         }
@@ -248,9 +249,9 @@ Item {
       Tile {
         id: profiles
         theme: root.theme
-        title: "Profili per applicazione"
+        title: root.app.t("home.profiles")
         icon: "profiles"
-        link: "Gestisci i profili"
+        link: root.app.t("home.manage")
         x: root.columns === 3 ? pointer.x : root.margin
         y: root.columns === 3 ? wheel.y : hosts.y + hosts.height + root.gap
         width: root.columns === 3 ? root.third : root.inner
@@ -276,7 +277,7 @@ Item {
                 required property string modelData
                 readonly property int count: root.app.differences(modelData)
                 theme: root.theme
-                name: "Profilo " + title.text
+                name: root.app.t("home.profile").arg(title.text)
                 width: parent.width
                 height: 40
                 onClicked: { root.app.profile = modelData; root.app.page = "buttons" }
@@ -285,7 +286,7 @@ Item {
                   width: Math.min(implicitWidth, parent.width * 0.55)
                   anchors.verticalCenter: parent.verticalCenter
                   theme: root.theme
-                  text: row.modelData === "" ? "Tutte" : root.app.profileName(row.modelData)
+                  text: row.modelData === "" ? root.app.t("profile.all") : root.app.profileName(row.modelData)
                   strong: true
                   color: row.hovered ? root.theme.accent : root.theme.foreground
                 }
@@ -295,8 +296,8 @@ Item {
                   theme: root.theme
                   color: root.theme.quiet
                   font.pixelSize: 13
-                  text: row.modelData === "" ? "profilo base" : row.count === 0 ? "uguale a Tutte"
-                    : row.count === 1 ? "1 differenza" : row.count + " differenze"
+                  text: row.modelData === "" ? root.app.t("home.base") : row.count === 0 ? root.app.t("home.same")
+                    : row.count === 1 ? root.app.t("home.difference") : root.app.t("home.differences").arg(row.count)
                 }
               }
             }

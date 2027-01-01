@@ -2,7 +2,7 @@
 
 use toml_edit::{DocumentMut, Item, TableLike, Value};
 
-use crate::protocol::Wheel;
+use crate::{protocol::Wheel, say};
 
 /// SmartShift threshold that never frees the wheel.
 pub const SMARTSHIFT_NEVER: u8 = 255;
@@ -67,10 +67,16 @@ pub fn set_entry(
     let mut keys: Vec<&str> = profile.map_or(Vec::new(), |name| vec!["profiles", name]);
     keys.extend(path.iter().map(String::as_str));
     let Some((last, parents)) = keys.split_last() else {
-        return Err("manca la voce da cambiare".into());
+        return Err(say!(
+            "the entry to change is missing",
+            "manca la voce da cambiare"
+        ));
     };
     if path.is_empty() && value.is_some() {
-        return Err("un profilo si può solo rimuovere per intero".into());
+        return Err(say!(
+            "a profile can only be removed as a whole",
+            "un profilo si può solo rimuovere per intero"
+        ));
     }
 
     let mut table: &mut dyn TableLike = document.as_table_mut();
@@ -88,7 +94,7 @@ pub fn set_entry(
                 Item::Table(table)
             })
             .as_table_like_mut()
-            .ok_or_else(|| format!("\"{key}\" non è una sezione"))?;
+            .ok_or_else(|| say!("\"{key}\" is not a section", "\"{key}\" non è una sezione"))?;
     }
     match value {
         None => {
@@ -138,7 +144,12 @@ fn set(
             .or_insert_with(toml_edit::table)
             .as_table_like_mut()
     }
-    .ok_or_else(|| format!("[{section}] non è una sezione"))?;
+    .ok_or_else(|| {
+        say!(
+            "[{section}] is not a section",
+            "[{section}] non è una sezione"
+        )
+    })?;
 
     put(table, key, value);
     Ok(())

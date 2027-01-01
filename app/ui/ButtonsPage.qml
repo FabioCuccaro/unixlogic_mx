@@ -44,7 +44,7 @@ Item {
           visible: root.wide
           anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 16 }
           theme: root.theme
-          text: "Scegli un comando per cambiarlo"
+          text: root.app.t("buttons.hint")
           color: root.theme.quiet
           font.pixelSize: 13
         }

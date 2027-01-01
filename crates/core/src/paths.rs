@@ -2,13 +2,17 @@
 
 use std::{env, path::PathBuf};
 
-/// `~/.config/unixlogic/config.toml`, honouring `XDG_CONFIG_HOME`.
-pub fn config_file() -> Option<PathBuf> {
-    let base = env::var_os("XDG_CONFIG_HOME")
+/// `~/.config`, honouring `XDG_CONFIG_HOME`.
+pub(crate) fn config_dir() -> Option<PathBuf> {
+    env::var_os("XDG_CONFIG_HOME")
         .filter(|dir| !dir.is_empty())
         .map(PathBuf::from)
-        .or_else(|| Some(PathBuf::from(env::var_os("HOME")?).join(".config")))?;
-    Some(base.join("unixlogic/config.toml"))
+        .or_else(|| Some(PathBuf::from(env::var_os("HOME")?).join(".config")))
+}
+
+/// The configuration file of the service.
+pub fn config_file() -> Option<PathBuf> {
+    Some(config_dir()?.join("unixlogic/config.toml"))
 }
 
 /// The service socket, in the user's private runtime directory.

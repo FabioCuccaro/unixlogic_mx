@@ -7,10 +7,19 @@ use serde::{
     de::{MapAccess, Visitor, value::MapAccessDeserializer},
 };
 
-use crate::{action::Action, model::Model};
+use crate::{action::Action, language, model::Model, say};
 
 /// Written by `unixlogicctl init`.
-pub const EXAMPLE: &str = include_str!("../example.toml");
+pub fn example() -> &'static str {
+    if language::italian() {
+        EXAMPLE_ITALIAN
+    } else {
+        EXAMPLE
+    }
+}
+
+pub(crate) const EXAMPLE: &str = include_str!("../example.toml");
+pub(crate) const EXAMPLE_ITALIAN: &str = include_str!("../example.it.toml");
 
 const DEFAULT_GESTURE_DISTANCE: u32 = 200;
 const DEFAULT_THUMBWHEEL_STEP: u32 = 15;
@@ -112,7 +121,10 @@ impl<'de> Deserialize<'de> for ButtonConfig {
             type Value = ButtonConfig;
 
             fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-                f.write_str("un'azione tra virgolette o una tabella di gesti (click, left, right, up, down)")
+                f.write_str(&say!(
+                    "an action in quotes or a table of gestures (click, left, right, up, down)",
+                    "un'azione tra virgolette o una tabella di gesti (click, left, right, up, down)"
+                ))
             }
 
             fn visit_str<E: serde::de::Error>(self, text: &str) -> Result<Self::Value, E> {
@@ -165,7 +177,10 @@ impl Config {
 
     fn validate(&self, model: &Model) -> Result<(), String> {
         if self.gestures.distance == Some(0) {
-            return Err("[gestures] distance: deve essere maggiore di 0".into());
+            return Err(say!(
+                "[gestures] distance: must be greater than 0",
+                "[gestures] distance: deve essere maggiore di 0"
+            ));
         }
         validate_section(
             "",
@@ -177,13 +192,17 @@ impl Config {
         )?;
         let mut owners: BTreeMap<String, &str> = BTreeMap::new();
         for (name, profile) in &self.profiles {
-            let place = format!("profilo \"{name}\", ");
+            let place = say!("profile \"{name}\", ", "profilo \"{name}\", ");
             if profile.apps.is_empty() {
-                return Err(format!("{place}apps: serve almeno un'applicazione"));
+                return Err(say!(
+                    "{place}apps: at least one application is needed",
+                    "{place}apps: serve almeno un'applicazione"
+                ));
             }
             for app in &profile.apps {
                 if let Some(other) = owners.insert(app.to_lowercase(), name) {
-                    return Err(format!(
+                    return Err(say!(
+                        "{place}apps: \"{app}\" is already in profile \"{other}\"",
                         "{place}apps: \"{app}\" è già nel profilo \"{other}\""
                     ));
                 }
@@ -255,21 +274,29 @@ fn validate_section(
     model: &Model,
 ) -> Result<(), String> {
     if pointer.dpi == Some(0) {
-        return Err(format!("{place}[pointer] dpi: deve essere maggiore di 0"));
+        return Err(say!(
+            "{place}[pointer] dpi: must be greater than 0",
+            "{place}[pointer] dpi: deve essere maggiore di 0"
+        ));
     }
     if wheel.smartshift == Some(0) {
-        return Err(format!("{place}[wheel] smartshift: deve essere da 1 a 255"));
+        return Err(say!(
+            "{place}[wheel] smartshift: must be from 1 to 255",
+            "{place}[wheel] smartshift: deve essere da 1 a 255"
+        ));
     }
     if thumbwheel.step == Some(0) {
-        return Err(format!(
+        return Err(say!(
+            "{place}[thumbwheel] step: must be greater than 0",
             "{place}[thumbwheel] step: deve essere maggiore di 0"
         ));
     }
     for (key, button) in buttons {
         if model.button(key).is_none() {
             let valid: Vec<&str> = model.buttons.iter().map(|button| button.key).collect();
-            return Err(format!(
-                "{place}[buttons] {key}: pulsante sconosciuto. Validi: {}",
+            return Err(say!(
+                "{place}[buttons] {key}: unknown button. Valid: {}",
+                "{place}[buttons] {key}: pulsante sconosciuto. Validi: {}";
                 valid.join(", ")
             ));
         }
@@ -287,7 +314,8 @@ fn validate_section(
                 .flatten()
                 .any(|action| *action == Action::Default)
             {
-                return Err(format!(
+                return Err(say!(
+                    "{place}[buttons] {key}: \"default\" is not possible inside gestures; use \"none\" or remove the entry",
                     "{place}[buttons] {key}: \"default\" non è possibile dentro i gesti; usa \"none\" o togli la voce"
                 ));
             }
@@ -318,34 +346,36 @@ mod tests {
 
     #[test]
     fn the_example_is_valid() {
-        let settings = parse(EXAMPLE).unwrap().resolve(None, &MX_MASTER_3S);
+        let config = parse(EXAMPLE).unwrap();
+        let settings = config.resolve(None, &MX_MASTER_3S);
         assert_eq!(settings.buttons.len(), 3);
         assert!(matches!(
             settings.buttons[&THUMB],
             ButtonConfig::Gestures(_)
         ));
+        assert_eq!(parse(EXAMPLE_ITALIAN).unwrap(), config);
     }
 
     #[test]
     fn mistakes_name_the_culprit() {
         for (text, expected) in [
-            ("[buttons]\nleft = \"none\"", "pulsante sconosciuto"),
+            ("[buttons]\nleft = \"none\"", "unknown button"),
             ("[buttons]\nthumb = \"volumeup\"", "volumeup"),
             ("[buttons]\nthumb = { lfet = \"none\" }", "lfet"),
             (
                 "[buttons]\nthumb = { left = \"default\" }",
-                "dentro i gesti",
+                "inside gestures",
             ),
-            ("[buttons]\nthumb = 3", "un'azione tra virgolette"),
-            ("[pointer]\ndpi = 0", "maggiore di 0"),
+            ("[buttons]\nthumb = 3", "an action in quotes"),
+            ("[pointer]\ndpi = 0", "greater than 0"),
             ("[pointer]\nspeed = 3", "speed"),
             ("[wheel]\nmode = \"fast\"", "fast"),
             ("[thumbwheel]\nstep = 0", "step"),
             ("[gestures]\ndistance = 0", "distance"),
-            ("[profiles.a]\n", "almeno un'applicazione"),
+            ("[profiles.a]\n", "at least one application"),
             (
                 "[profiles.a]\napps=[\"X\"]\n[profiles.b]\napps=[\"x\"]",
-                "già nel profilo",
+                "already in profile",
             ),
             ("[pointer", "line 1"),
         ] {

@@ -5,6 +5,8 @@ import QtQuick
 Item {
   id: root
   required property var theme
+  // For screen readers.
+  property string name
   // Written by Main, which reads the file once.
   property string svg
   // Controls to show in the accent color.
@@ -43,6 +45,6 @@ Item {
     sourceSize { width: Math.round(width); height: Math.round(height) }
     source: root.svg === "" ? "" : "data:image/svg+xml;utf8," + encodeURIComponent(root.themed())
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Disegno del mouse"
+    Accessible.name: root.name
   }
 }

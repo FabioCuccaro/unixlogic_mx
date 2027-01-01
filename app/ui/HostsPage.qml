@@ -4,13 +4,13 @@ import QtQuick
 FormPage {
   id: root
   readonly property int current: app.mouse && app.mouse.host ? app.mouse.host : 0
-  caption: current ? "Collegato via Bluetooth al computer " + current : "Posizione sconosciuta"
+  caption: current ? root.app.t("hosts.caption").arg(current) : root.app.t("hosts.unknown")
 
   Label {
     theme: root.theme
     width: parent.width
     wrapMode: Text.Wrap
-    text: "Il mouse ricorda tre computer e passa dall'uno all'altro con il pulsante sotto la scocca."
+    text: root.app.t("hosts.about")
     color: root.theme.quiet
   }
   Repeater {
@@ -35,8 +35,8 @@ FormPage {
       }
       Column {
         anchors { left: number.right; right: parent.right; margins: 20; verticalCenter: parent.verticalCenter }
-        Label { theme: root.theme; width: parent.width; strong: true; font.pixelSize: 16; text: host.current ? "Questo computer" : "Posizione " + (host.index + 1) }
-        Label { theme: root.theme; width: parent.width; color: root.theme.quiet; font.pixelSize: 13; text: host.current ? "Collegato ora" : "Un altro computer, oppure libera" }
+        Label { theme: root.theme; width: parent.width; strong: true; font.pixelSize: 16; text: host.current ? root.app.t("hosts.this") : root.app.t("hosts.position").arg(host.index + 1) }
+        Label { theme: root.theme; width: parent.width; color: root.theme.quiet; font.pixelSize: 13; text: host.current ? root.app.t("hosts.now") : root.app.t("hosts.other") }
       }
     }
   }
@@ -45,7 +45,7 @@ FormPage {
     width: parent.width
     wrapMode: Text.Wrap
     maximumLineCount: 4
-    text: "Per abbinare un computer nuovo, tieni premuto quel pulsante finché la spia lampeggia in fretta."
+    text: root.app.t("hosts.pair")
     color: root.theme.quiet
     font.pixelSize: 13
   }
