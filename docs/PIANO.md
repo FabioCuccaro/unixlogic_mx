@@ -172,7 +172,7 @@ Fatta quando:
 - [x] la repository è un plugin valido, con licenza, README e anteprima;
 - [x] la finestra si apre dal plugin, senza un secondo processo Quickshell;
 - [x] il pacchetto del servizio si costruisce;
-- [ ] installazione, uso e rimozione sono provati sul computer di Fabio seguendo il README;
+- [x] installazione, uso e rimozione sono provati sul computer di Fabio seguendo il README;
 - [x] finestra e messaggi del servizio sono anche in inglese;
 - [ ] pacchetto su AUR e plugin nel catalogo, solo su richiesta di Fabio.
 

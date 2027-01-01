@@ -296,3 +296,26 @@ Plugin con le PR #19, #20 e #21 insieme, Omarchy in inglese, mouse vero. Il serv
 Le sei pagine della finestra in inglese, disegnate a parte con dati simulati a 1256 e 640 px di larghezza: nessun testo tagliato, sovrapposto o in italiano.
 
 Non provato: le pagine della finestra vera in inglese, il pannello dopo aver tolto "about", la notifica di batteria scarica.
+
+## Fase 5: pacchetto 0.1.0 (1 gennaio 2027)
+
+Omarchy in inglese, mouse vero, plugin e README di `main`. Ricetta della PR #23, che scarica il tag `v0.1.0`: con quella di `main` `makepkg` si ferma (punto 1). Solaar disinstallato prima di iniziare; programmi in `~/.local/bin` e unità in `~/.config/systemd/user` tolti.
+
+| Prova | Esito |
+| --- | --- |
+| `makepkg -si` | Pacchetto creato e installato, test del servizio riusciti |
+| Avvio con `systemctl --user enable --now unixlogicd` | Attivo da `/usr/bin` con l'utente normale; trova il mouse, messaggi in inglese, configurazione invariata |
+| Mouse spento e riacceso | Si ricollega; il permesso viene dalla regola del pacchetto, senza Solaar |
+| Pannello e finestra in inglese, con il servizio nuovo | Provati da Fabio, tutte e sei le pagine: "ok" |
+| Barra verticale a sinistra | Il pannello si apre, "ok" per Fabio. "!" con il mouse rosso se manca il servizio |
+| Rimozione del plugin, del servizio e del pacchetto | Non restano file, processi o unità; mouse ripristinato, `~/.config/unixlogic` conservata |
+| Mouse riacceso senza regola, poi reinstallazione | Il permesso arriva con l'installazione, senza `udevadm trigger`: ci pensa `pacman` |
+| Plugin reinstallato da GitHub | Riuscito, nessun errore nuovo nel registro della barra |
+
+Osservazioni:
+
+1. **Con `rustup` la ricetta di `main` non parte:** `rust>=1:1.100` non è soddisfatto. Corretto nella PR #23.
+2. **`makepkg -si` installava anche `unixlogic-mx-debug`**, che il comando di rimozione del README lasciava sul computer. Corretto nella PR #23; la reinstallazione è fatta con un solo pacchetto.
+3. **Nella barra verticale "100%" è troppo largo:** il simbolo % tocca il bordo. Da correggere.
+
+Non provato: il permesso di `/dev/uinput` dopo un riavvio del computer senza Solaar, la notifica di batteria scarica, l'aggiornamento del pacchetto.
