@@ -25,9 +25,7 @@ Un clic su un pulsante del riepilogo apre la finestra con quel pulsante già sel
 | Scollegato | "assente" |
 | Servizio fermo | "errore"; un clic lo riavvia, o spiega come installarlo se manca |
 
-Sulla barra verticale, stretta, "assente" e "errore" diventano × e !.
-
-La percentuale non è precisa: nel pannello e nella finestra la accompagna la parola "circa".
+Stesso componente della batteria di Omarchy, quindi stesse misure. Sulla barra verticale, stretta, resta la sola icona, come per la batteria: il mouse è barrato se assente o in errore, con un piccolo simbolo accanto se in carica o scarico.
 
 Lo stato non è mai affidato al solo colore: c'è sempre un simbolo o una parola.
 
