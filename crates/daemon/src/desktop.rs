@@ -67,8 +67,8 @@ pub fn notify_battery(alert: Alert, percent: u8) -> io::Result<()> {
             "critical",
             say!("Mouse battery low", "Batteria del mouse scarica"),
             say!(
-                "About {percent}% left: connect the charging cable.",
-                "È circa al {percent}%: collega il cavo di ricarica."
+                "{percent}% left: connect the charging cable.",
+                "È al {percent}%: collega il cavo di ricarica."
             ),
         ),
         Alert::Full => (

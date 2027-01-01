@@ -28,11 +28,11 @@ Row {
       if (!root.app.service.online) return root.app.t("battery.stopped")
       if (!root.app.mouse) return root.app.t("battery.away")
       if (!root.battery) return ""
-      const percent = root.app.t("battery.about").arg(root.battery.percent)
+      const percent = root.app.t("battery.level").arg(root.battery.percent)
       if (root.app.width < 560) return percent
       if (root.battery.state === "full") return root.app.t("battery.full")
-      if (root.battery.state === "charging") return root.app.t("battery.about.charging").arg(root.battery.percent)
-      return root.app.low ? root.app.t("battery.about.low").arg(root.battery.percent) : percent
+      if (root.battery.state === "charging") return root.app.t("battery.level.charging").arg(root.battery.percent)
+      return root.app.low ? root.app.t("battery.level.low").arg(root.battery.percent) : percent
     }
   }
 }

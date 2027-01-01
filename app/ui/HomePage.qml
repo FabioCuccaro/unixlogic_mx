@@ -87,8 +87,6 @@ Item {
               font.pixelSize: power.stacked ? 26 : 32
               strong: true
             }
-            // The mouse only knows its charge in steps.
-            Label { visible: root.battery !== null; anchors.horizontalCenter: parent.horizontalCenter; theme: root.theme; text: root.app.t("home.about"); color: root.theme.quiet; font.pixelSize: 13 }
           }
         }
         Column {
