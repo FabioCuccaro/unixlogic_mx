@@ -2,7 +2,6 @@ import QtQuick
 
 FormPage {
   id: root
-  title: "Impostazioni"
   caption: "I colori seguono il tema di Omarchy"
 
   Card {

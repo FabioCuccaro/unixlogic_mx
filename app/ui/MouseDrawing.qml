@@ -1,6 +1,6 @@
 import QtQuick
 
-// The original line drawing in the colors of the theme, as an image that is
+// The original drawing in the colors of the theme, as an image that is
 // drawn again only when the theme, the size or the marked controls change.
 Item {
   id: root
@@ -11,23 +11,26 @@ Item {
   property var marked: []
   // Where each control is in the drawing: center and width.
   readonly property var places: ({
-    middle: { x: 243, y: 115, width: 28 }, top: { x: 243, y: 215, width: 22 },
-    thumbwheel: { x: 150, y: 236, width: 34 }, forward: { x: 112, y: 225, width: 14 },
-    back: { x: 118, y: 280, width: 14 }, thumb: { x: 59, y: 288, width: 26 }
+    middle: { x: 242, y: 99, width: 30 }, top: { x: 264, y: 180, width: 20 },
+    thumbwheel: { x: 179, y: 229, width: 34 }, forward: { x: 144, y: 214, width: 16 },
+    back: { x: 158, y: 268, width: 16 }, thumb: { x: 62, y: 290, width: 24 }
   })
   readonly property real unit: width / 360
   implicitHeight: width * 480 / 360
 
   function center(key) { return Qt.point(places[key].x * unit, places[key].y * unit) }
 
-  // The colors in the file: the inside, the thin lines and the strong ones.
-  readonly property var tints: ({ "#262734": 0.07, "#7e84a2": 0.6, "#acb5dc": 0.88 })
+  // The colors in the file, as shares of the foreground over the background.
+  readonly property var tints: ({
+    "#21222e": 0.04, "#2b2c3b": 0.1, "#2e303f": 0.12, "#363949": 0.17, "#3b3e4f": 0.2,
+    "#4c5064": 0.3, "#595e75": 0.38, "#6d728e": 0.5, "#9ba4c7": 0.78
+  })
   function themed() {
     let text = svg
     for (const key of marked) {
+      // The control itself and the ribs on it.
       text = text.replace(new RegExp('<g id="' + key + '".*'), group => group
-        .replace("#262734", String(theme.mix(theme.background, theme.accent, 0.35)))
-        .replace("#acb5dc", String(theme.accent)))
+        .replace(/#9ba4c7/g, String(theme.accent)).replace(/#4c5064/g, String(theme.background)))
     }
     return text.replace(/#[0-9a-f]{6}/g, color => color in tints
       ? String(theme.mix(theme.background, theme.foreground, tints[color])) : color)
@@ -40,6 +43,6 @@ Item {
     sourceSize { width: Math.round(width); height: Math.round(height) }
     source: root.svg === "" ? "" : "data:image/svg+xml;utf8," + encodeURIComponent(root.themed())
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Disegno del mouse visto dall'alto"
+    Accessible.name: "Disegno del mouse"
   }
 }

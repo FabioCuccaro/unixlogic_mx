@@ -7,7 +7,10 @@ Item {
   property string name
   property bool checked: false
   property int role: Accessible.Button
-  property real focusRadius: 9
+  property real focusRadius: 12
+  readonly property bool hovered: mouse.containsMouse
+  // Reached with the keyboard.
+  readonly property bool framed: activeFocus && !mouse.byMouse
   signal clicked()
 
   activeFocusOnTab: true
@@ -23,7 +26,7 @@ Item {
   // Above the content that each control adds.
   Rectangle {
     z: 10
-    visible: root.activeFocus && !mouse.byMouse
+    visible: root.framed
     anchors { fill: parent; margins: -4 }
     radius: root.focusRadius + 3
     color: "transparent"
@@ -34,6 +37,7 @@ Item {
     property bool byMouse: false
     z: 5
     anchors.fill: parent
+    hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onPressed: { byMouse = true; root.forceActiveFocus() }
     onClicked: root.clicked()

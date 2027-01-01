@@ -206,6 +206,38 @@ Item {
       }
     }
 
+    function test_the_first_page_leads_to_the_others() {
+      main.page = "home"
+      press("Indietro: Abbassa volume")
+      compare(main.page + " " + main.selected, "buttons back")
+      press("Panoramica")
+      press("Apri Scorrimento")
+      compare(main.page, "scroll")
+      press("Panoramica")
+      press("Profilo Chromium")
+      compare(main.page + " " + main.profile, "buttons chromium")
+      // The first page is about every application.
+      press("Panoramica")
+      compare(main.profile, "")
+      verify(find("Avanti: Alza volume"))
+    }
+
+    function test_a_speed_of_its_own() {
+      main.page = "home"
+      press("800 DPI")
+      compare(service.config.pointer.dpi, 800)
+      service.set("", ["pointer", "dpi"], 2400)
+      verify(find("2400 DPI").checked)
+      verify(find("800 DPI"))
+    }
+
+    function test_differences_of_a_profile() {
+      compare(main.differences("chromium"), 2)
+      service.set("chromium", ["pointer", "dpi"], 1600)
+      compare(main.differences("chromium"), 3)
+      compare(main.differences(""), 0)
+    }
+
     function test_the_default_action_has_one_name() {
       press("Avanti: Alza volume")
       verify(find("Avanti (predefinita)"))
@@ -240,7 +272,7 @@ Item {
       item.forceActiveFocus()
       keyClick(Qt.Key_Space)
       compare(main.page, "pointer")
-      press("1600")
+      press("1600 DPI")
       compare(service.config.pointer.dpi, 1600)
     }
 

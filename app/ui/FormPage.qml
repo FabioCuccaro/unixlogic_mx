@@ -5,7 +5,6 @@ Item {
   id: root
   required property var app
   readonly property var theme: app.theme
-  property string title
   property string caption
   property var marked: []
   default property alias content: column.data
@@ -21,20 +20,11 @@ Item {
     clip: true
     contentHeight: column.y + column.height + 24
     boundsBehavior: Flickable.StopAtBounds
-    Label {
-      visible: root.beside
-      x: 24
-      y: 20
-      theme: root.theme
-      text: root.title
-      font.pixelSize: 24
-      strong: true
-    }
     Column {
       id: column
-      x: 24
-      y: root.beside ? 68 : 16
-      width: list.width - 48
+      x: root.app.narrow ? 12 : 24
+      y: root.beside ? 0 : 12
+      width: list.width - 2 * x
       spacing: 14
     }
   }
@@ -42,7 +32,11 @@ Item {
     x: root.beside ? list.width : 0
     width: root.beside ? 330 : parent.width
     height: root.beside ? parent.height : 156
-    Stage { visible: root.beside; anchors.fill: parent; theme: root.theme }
+    Surface {
+      theme: root.theme
+      color: root.theme.tint(root.theme.accent)
+      anchors { fill: parent; leftMargin: root.beside ? 0 : 12; rightMargin: root.beside ? 24 : 12; topMargin: root.beside ? 0 : 12; bottomMargin: root.beside ? 24 : 0 }
+    }
     MouseDrawing {
       id: drawing
       theme: root.theme
@@ -50,29 +44,19 @@ Item {
       marked: root.marked
       width: root.beside ? Math.min(260, (parent.height - 110) * 0.75) : 99
       height: implicitHeight
-      x: root.beside ? (parent.width - width) / 2 : 24
-      y: root.beside ? (parent.height - height - 60) / 2 : 12
+      x: root.beside ? (parent.width - 24 - width) / 2 : 28
+      y: root.beside ? (parent.height - height - 84) / 2 : 18
     }
     Label {
       x: root.beside ? 16 : drawing.x + drawing.width + 20
-      y: root.beside ? drawing.y + drawing.height + 16 : 78 + (heading.visible ? 4 : -height / 2)
-      width: parent.width - x - 16
+      y: root.beside ? drawing.y + drawing.height + 16 : 12 + (parent.height - 12 - height) / 2
+      width: parent.width - x - (root.beside ? 40 : 28)
       horizontalAlignment: root.beside ? Text.AlignHCenter : Text.AlignLeft
       theme: root.theme
       text: root.caption
       wrapMode: Text.Wrap
       color: root.theme.quiet
       maximumLineCount: 3
-    }
-    Label {
-      id: heading
-      visible: !root.beside
-      x: drawing.x + drawing.width + 20
-      y: 46
-      theme: root.theme
-      text: root.title
-      font.pixelSize: 22
-      strong: true
     }
   }
 }

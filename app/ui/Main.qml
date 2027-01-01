@@ -1,4 +1,5 @@
 import QtQuick
+import "Actions.js" as Actions
 
 // The whole window, with no dependency on Quickshell or Omarchy: `service` and
 // `theme` come from outside, so it also runs with made-up data.
@@ -13,7 +14,7 @@ FocusScope {
   // name to show, which may be empty.
   property var applications: []
 
-  property string page: "buttons"
+  property string page: "home"
   // Empty for the settings of every application.
   property string profile: ""
   property string selected: "thumb"
@@ -23,7 +24,7 @@ FocusScope {
 
   readonly property bool narrow: width < 1080
   readonly property var pages: [
-    { key: "buttons", name: "Pulsanti" }, { key: "pointer", name: "Puntamento" },
+    { key: "home", name: "Panoramica" }, { key: "buttons", name: "Pulsanti" }, { key: "pointer", name: "Puntamento" },
     { key: "scroll", name: "Scorrimento" }, { key: "hosts", name: "Easy-Switch" },
     { key: "settings", name: "Impostazioni" }
   ]
@@ -35,6 +36,25 @@ FocusScope {
   readonly property string problem: !service.online ? "Il servizio non risponde. Le modifiche non sono possibili."
     : service.failure || (status && status.config_error) || (!mouse ? "Mouse scollegato: le modifiche valgono da quando torna." : "")
 
+  readonly property var battery: mouse && mouse.battery ? mouse.battery : null
+  readonly property bool plugged: battery !== null && (battery.state === "charging" || battery.state === "full")
+  readonly property bool low: battery !== null && battery.state === "discharging" && battery.percent <= 15
+
+  // Without an entry in the file the mouse keeps its own speed.
+  readonly property int dpi: effective(["pointer", "dpi"]) ?? (mouse && mouse.dpi ? mouse.dpi : 1000)
+  // The service writes 255 for a wheel that never turns free.
+  readonly property int never: 255
+  readonly property var smartshift: effective(["wheel", "smartshift"])
+  readonly property int wheelThreshold: smartshift === undefined || smartshift === never ? 10 : smartshift
+  readonly property string wheelMode: {
+    const mode = effective(["wheel", "mode"])
+    if (mode === "free") return "free"
+    if (smartshift !== undefined) return smartshift === never ? "ratchet" : "smartshift"
+    return mouse && mouse.wheel ? mouse.wheel : "smartshift"
+  }
+
+  // The first page sums up the settings of every application.
+  onPageChanged: if (page === "home") profile = ""
   onProfilesChanged: if (profile !== "" && profiles.indexOf(profile) < 0) profile = ""
 
   function lookup(from, path) {
@@ -57,6 +77,24 @@ FocusScope {
   function button(key) {
     const value = effective(["buttons", key])
     return value === undefined ? "default" : value
+  }
+
+  // What a control does, in words.
+  function describe(key) {
+    if (key === "thumbwheel") {
+      const choice = Actions.thumbwheel(effective(["thumbwheel"]))
+      const found = Actions.THUMBWHEEL.find(entry => entry.value === choice)
+      return choice === "scroll" ? Actions.DEFAULTS.thumbwheel : found ? found.name : "Personale"
+    }
+    const value = button(key)
+    return typeof value === "string" ? Actions.name(value, key) : "Gesti"
+  }
+  // How many things a profile does in its own way.
+  function differences(profile) {
+    if (profile === "") return 0
+    const table = lookup(config, ["profiles", profile]) || {}
+    return Object.keys(table.buttons || {}).length
+      + ["pointer", "wheel", "thumbwheel"].filter(key => Object.keys(table[key] || {}).length > 0).length
   }
 
   function change(path, value) { changeAll([{ path: path, value: value }]) }
@@ -124,14 +162,16 @@ FocusScope {
     id: header
     z: 2
     app: root
-    width: parent.width
-    onAdding: x => { addition.panelX = x; addition.show() }
+    x: root.narrow ? 0 : navigation.width
+    width: parent.width - x
+    onAdding: x => { addition.panelX = header.x + x; addition.show() }
   }
   Rectangle {
     id: notice
     visible: root.problem !== ""
-    anchors { top: header.bottom; left: parent.left; right: parent.right }
-    height: visible ? message.implicitHeight + 20 : 0
+    anchors { top: header.bottom; left: header.left; right: parent.right; leftMargin: root.narrow ? 0 : 24; rightMargin: root.narrow ? 0 : 24 }
+    radius: root.narrow ? 0 : 14
+    height: visible ? Math.max(message.implicitHeight, retry.visible ? 36 : 0) + 20 : 0
     color: root.theme.mix(root.theme.background, root.service.online && !root.service.failure ? root.theme.warning : root.theme.bad, 0.22)
     Label {
       id: message
@@ -145,7 +185,7 @@ FocusScope {
       id: retry
       visible: !root.service.online
       anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
-      implicitHeight: 32
+      implicitHeight: 36
       theme: root.theme
       name: "Riavvia il servizio"
       onClicked: root.service.restart()
@@ -153,20 +193,21 @@ FocusScope {
   }
   Navigation {
     id: navigation
-    z: 1
+    z: 2
     app: root
-    anchors { top: notice.bottom; left: parent.left }
-    width: root.narrow ? parent.width : 200
+    y: root.narrow ? notice.y + notice.height : 0
+    width: root.narrow ? parent.width : 80
     height: root.narrow ? 56 : parent.height - y
   }
   Loader {
     anchors {
       top: root.narrow ? navigation.bottom : notice.bottom
+      topMargin: !root.narrow && notice.visible ? 16 : 0
       left: root.narrow ? parent.left : navigation.right
       right: parent.right
       bottom: parent.bottom
     }
-    sourceComponent: ({ buttons: buttonsPage, pointer: pointerPage, scroll: scrollPage,
+    sourceComponent: ({ home: homePage, buttons: buttonsPage, pointer: pointerPage, scroll: scrollPage,
                         hosts: hostsPage, settings: settingsPage })[root.page]
   }
   AddProfile {
@@ -175,6 +216,7 @@ FocusScope {
     app: root
     anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
   }
+  Component { id: homePage; HomePage { app: root } }
   Component { id: buttonsPage; ButtonsPage { app: root } }
   Component { id: pointerPage; PointerPage { app: root } }
   Component { id: scrollPage; ScrollPage { app: root } }

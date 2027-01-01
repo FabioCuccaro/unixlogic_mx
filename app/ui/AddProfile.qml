@@ -32,13 +32,14 @@ Item {
   Keys.onEscapePressed: close()
 
   MouseArea { anchors.fill: parent; onClicked: root.close(); onWheel: event => event.accepted = true }
-  Raised {
+  Surface {
     theme: root.theme
     x: Math.max(12, Math.min(root.panelX, root.width - width - 12))
     y: 8
     width: Math.min(360, root.width - 24)
     height: Math.min(column.height + 32, root.height - 20)
     outline: root.theme.line
+    color: root.theme.background
     MouseArea { anchors.fill: parent }
     Flickable {
       // Leaves room for the focus frame.
