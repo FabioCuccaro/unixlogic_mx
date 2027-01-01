@@ -155,7 +155,7 @@ La finestra cercava il tema in `~/.config/omarchy/current`, che in Omarchy 4.6.3
 
 ### Da correggere in `app/ui/`
 
-Punti 1-6 corretti dopo queste prove e controllati solo con dati di prova: **vanno riprovati sul computer**. Il punto 7 è nella PR #10.
+Punti 1-6 corretti nella PR #12 e riprovati sul computer: vedi "Seconda prova". Il punto 7 è nella PR #10.
 
 1. **Passare da Gesti ad Azione cancella tutti i gesti, senza conferma.** Pulsanti, Pollice con dei gesti, clic su "Azione": nel file resta solo l'azione del clic, e tornando a "Gesti" le direzioni sono perse. "Annulla" li recupera solo finché la finestra è aperta. Durante le prove i gesti di Fabio sono spariti così un secondo dopo l'apertura, probabilmente per un clic involontario: in sette aperture di controllo la finestra non ha chiesto modifiche da sola.
 2. **Cornice tagliata nelle schede dei profili.** Aggiungere un profilo e guardare la sua scheda: la cornice sporge di 4 px (`Control.qml`) e l'area delle schede la taglia (`clip` in `Header.qml`).
@@ -165,9 +165,28 @@ Punti 1-6 corretti dopo queste prove e controllati solo con dati di prova: **van
 6. **"Predefinita (predefinita)"** compare per il pollice nell'elenco delle azioni.
 7. **Disegno del mouse da affinare**, su richiesta di Fabio.
 
+### Seconda prova (1 gennaio 2027)
+
+Con le correzioni della PR #12.
+
+| Prova | Esito |
+| --- | --- |
+| Il + elenca le applicazioni aperte (`app/OpenApps.qml`) | Riuscita |
+| Profilo scelto dall'elenco, provato e tolto | Riuscita; il file torna identico all'originale |
+| Da Gesti ad Azione | Elenca i gesti che si perdono e chiede conferma; tornando a Gesti ricompaiono |
+| Cornice da tastiera su schede e pagine | Intera |
+| Mouse spento e riacceso a finestra aperta | Avviso e ritorno automatico |
+| Servizio fermato a finestra aperta | Mostra "servizio fermo"; "Riavvia il servizio" lo riavvia e la finestra si ricollega |
+| Pannello della barra con due schermi | Si apre subito dallo schermo dove si fa clic |
+| File con errori a finestra aperta | L'errore si vede e le modifiche sono rifiutate. L'avviso restava anche a file riparato: corretto in `app/Service.qml` |
+| Tasto (`CTRL+T` in Firefox) e workspace | Funzionano, ma solo con la correzione del punto 1 qui sotto, applicata a una copia |
+
+### Ancora da correggere in `app/ui/`
+
+1. **"Tasto o combinazione", "Esegui comando", "Vai al workspace" e "Pagina del menu" non si possono usare.** Scegliere Avanti, poi una delle quattro voci: il campo di testo non si apre. In `Editor.qml`, `open: root.pending === modelData` confronta due copie dello stesso elemento, mai uguali. Basta confrontare il tipo: `root.pending !== null && root.pending.kind === modelData.kind`. Riprodotto con `QtTest` per tutte e quattro; con quella riga si aprono tutte. Manca un test.
+2. **La barra delle pagine si sposta.** A finestra stretta, passando a Easy-Switch o Impostazioni l'intestazione scende da 108 a 64 px (`Header.qml`) e le icone salgono sotto il puntatore. Proposta: altezza fissa, con "Vale per tutte le applicazioni" al posto dei profili.
+3. **Disegno del mouse non definitivo.** Fabio ha visto quello a linee della PR #10 e chiede altre proposte.
+
 ### Non provato
 
-- Il pulsante "Riavvia il servizio" della finestra: il servizio è ripartito, ma non è certo da quale pulsante.
-- Mouse spento a finestra aperta.
-- File di configurazione con errori a finestra aperta.
-- Azioni con valore da scrivere: tasto, comando, workspace, pagina del menu.
+- "Esegui comando" e "Pagina del menu" sul mouse vero.
