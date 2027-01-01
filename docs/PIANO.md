@@ -172,7 +172,7 @@ Prima il 3S di Fabio con il suo ricevitore USB, poi altri mouse Logitech con HID
 
 Fatta quando:
 
-- [ ] è annotato in `PROVE.md` il tipo di ricevitore di Fabio, senza numero di serie;
+- [x] è annotato in `PROVE.md` il tipo di ricevitore di Fabio, senza numero di serie;
 - [ ] il 3S si trova tramite il ricevitore e si leggono funzioni, pulsanti, batteria e DPI;
 - [ ] cattura, gesti e restituzione dei pulsanti funzionano come via Bluetooth;
 - [ ] la cattura riprende dopo aver spento e riacceso il mouse, e dopo aver tolto e rimesso il ricevitore;

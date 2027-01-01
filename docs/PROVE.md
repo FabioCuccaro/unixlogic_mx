@@ -71,6 +71,10 @@ cargo run -p unixlogic-probe -- capture   # cattura il pollice fino a Ctrl+C
 - Effetto abituale del pollice dopo la restituzione: verificato solo lo stato letto dal mouse.
 - Chiusura forzata (`SIGKILL`): il programma non può restituire il pulsante. Spegnere e riaccendere il mouse annulla la cattura.
 
+## Ricevitore USB (1 gennaio 2027)
+
+Solo lettura, per preparare la fase 6. Il ricevitore di Fabio è un **Logi Bolt** (`046d:c548`, firmware 05.03). Ha quattro interfacce; quella HID++ usa la pagina `FF00`, con messaggi corti e lunghi, ed è accessibile senza `sudo` (Solaar installato). Su questo computer il mouse non è abbinato al ricevitore. Non provato: collegamento e comandi tramite il ricevitore.
+
 ## Fase 2 (31 dicembre 2026)
 
 Stesso ambiente della fase 1. Servizio `unixlogicd` con la configurazione di esempio, salvo dove indicato.
@@ -180,6 +184,36 @@ Con le correzioni della PR #12.
 | Pannello della barra con due schermi | Si apre subito dallo schermo dove si fa clic |
 | File con errori a finestra aperta | L'errore si vede e le modifiche sono rifiutate. L'avviso restava anche a file riparato: corretto in `app/Service.qml` |
 | Tasto (`CTRL+T` in Firefox) e workspace | Funzionano, ma solo con la correzione del punto 1 qui sotto, applicata a una copia |
+
+### Terza prova: Cruscotto e plugin (1 gennaio 2027)
+
+Hyprland, servizio e mouse veri. La finestra è quella della PR #16, che contiene la #15.
+
+| Prova | Esito |
+| --- | --- |
+| Panoramica e mouse nuovo | Si vedono, con i dati veri del mouse |
+| Colori del tema | Giusti con Kanagawa e Tokyo Night |
+| Fluidità | Giudicata fluida da Fabio; nessuna misura |
+| "Esegui comando" (`notify-send Prova`) | Il comando parte a ogni pressione |
+| "Pagina del menu" (`system`) | Il menu si apre |
+| "Tasto" e "Vai al workspace" | Non rifatti sul mouse con questa versione: provati nella seconda prova con la stessa correzione, qui coperti dai test |
+
+Plugin della PR #13, poi combinato in locale con la #16 (nessun conflitto, 71 test della finestra riusciti):
+
+| Prova | Esito |
+| --- | --- |
+| `omarchy plugin remove`, poi `omarchy plugin add --enable` da una copia locale del branch | Riuscita; l'icona riparte dalla posizione predefinita |
+| Finestra aperta con `summon`, nel processo della barra | Si apre, con i colori del tema |
+| Pannello dalla barra, finestra dal pannello, riga di un pulsante, chiusura | Provati da Fabio: "sembra ok"; nessun errore nuovo nel registro della barra |
+
+Osservazioni:
+
+- **Dopo un aggiornamento del plugin serve `omarchy restart shell`.** Senza, la barra usa il disegno nuovo con i file QML vecchi. Nel README della #13 il passaggio manca.
+- **Il pannello della barra mostra ancora il mouse a linee**, diverso da quello della finestra: con la #16 `plugin/mouse.svg` e le tinte in `plugin/MouseDrawing.qml` restano quelli vecchi.
+- Nel registro della barra compare `QString::arg: Argument missing` all'avvio e alla ricarica: il suggerimento "servizio fermo" riceve una percentuale che non usa. Nessun effetto visibile.
+- Le notifiche, comprese quelle della batteria, richiedono il componente Notifiche di Omarchy attivo. Su questo computer era disattivato e `notify-send` falliva; riattivato, l'errore non c'è più.
+
+Non provato: installazione dall'indirizzo di GitHub, pacchetto AUR e regola udev, barra verticale, servizio non installato, avvisi di batteria.
 
 ### Ancora da correggere in `app/ui/`
 
