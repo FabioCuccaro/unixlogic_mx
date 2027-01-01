@@ -265,3 +265,18 @@ Prove **senza mouse e senza Hyprland**, nello stesso ambiente di prova: la vera 
 
 - Le notifiche della batteria e gli errori del servizio vero in inglese.
 - Tutto questo sul computer di Fabio.
+
+### Prova sul computer di Fabio
+
+Plugin con le PR #19, #20 e #21 insieme, Omarchy in inglese, mouse vero. Il servizio è ancora quello precedente alla #19.
+
+| Prova | Esito |
+| --- | --- |
+| Pannello della barra | In inglese, con "Bluetooth, channel 2" e "Open settings" per intero |
+| "Collegato al computer 2" e "Bluetooth, computer 2" | Sembrava il computer numero 2: ora "canale 2" |
+| "about" sotto la percentuale della batteria | Tolto, come "circa" in italiano: resta la percentuale |
+| Registro della barra dopo il riavvio | Nessun errore nuovo |
+
+Le sei pagine della finestra in inglese, disegnate a parte con dati simulati a 1256 e 640 px di larghezza: nessun testo tagliato, sovrapposto o in italiano.
+
+Non provato: le pagine della finestra vera in inglese, il pannello dopo aver tolto "about", la notifica di batteria scarica.

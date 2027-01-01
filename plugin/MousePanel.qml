@@ -140,12 +140,6 @@ Column {
             font.pixelSize: Math.round(Style.font.subtitle * 1.25)
             font.bold: true
           }
-          Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.strings.t("about")
-            color: tones.quiet
-            font.pixelSize: Style.font.bodySmall
-          }
         }
       }
       Label {
