@@ -84,8 +84,8 @@ The mouse goes back to how it was when the service stops. Your settings stay in 
 
 ## Troubleshooting
 
-- **"error" in the bar:** the service is not running. Click it to start it again; `journalctl --user -u unixlogicd` says what happened.
-- **"away":** the mouse is off, out of reach or on another computer. If it is connected, run the `udevadm` command above or restart the computer.
+- **"error" in the bar, or a crossed out mouse on a vertical bar:** the service is not running. Click it to start it again; `journalctl --user -u unixlogicd` says what happened.
+- **"away", or a dimmed crossed out mouse on a vertical bar:** the mouse is asleep, off, out of reach or on another computer. After a restart, move it to wake it up. If it is connected, run the `udevadm` command above or restart the computer.
 
 ## Development
 
