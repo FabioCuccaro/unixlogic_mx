@@ -11,7 +11,7 @@ Item {
   property var marked: []
   // Where each control is in the drawing: center and width.
   readonly property var places: ({
-    middle: { x: 242, y: 99, width: 30 }, top: { x: 264, y: 180, width: 20 },
+    middle: { x: 240, y: 98, width: 20 }, top: { x: 264, y: 180, width: 20 },
     thumbwheel: { x: 179, y: 229, width: 34 }, forward: { x: 144, y: 214, width: 16 },
     back: { x: 158, y: 268, width: 16 }, thumb: { x: 62, y: 290, width: 24 }
   })

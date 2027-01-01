@@ -97,7 +97,7 @@ Centro dei comandi nel riquadro di 360 × 480:
 
 | Comando | x | y |
 | --- | --- | --- |
-| Rotellina | 242 | 99 |
+| Rotellina | 240 | 98 |
 | Pulsante superiore | 264 | 180 |
 | Rotella del pollice | 179 | 229 |
 | Avanti | 144 | 214 |
