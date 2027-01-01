@@ -113,13 +113,11 @@ Item {
               readonly property string action: root.gestures ? root.value[cell.modelData] || "none" : "none"
               name: visible ? Actions.DIRECTIONS.find(entry => entry.key === cell.modelData).name + ": " + Actions.name(action) : ""
               onClicked: root.direction = cell.modelData
-              Raised {
+              Surface {
                 anchors.fill: parent
                 theme: root.theme
-                radius: 7
-                depth: 3
-                upper: root.theme.buttonTop
-                lower: root.theme.buttonBottom
+                radius: 12
+                color: root.theme.button
                 outline: parent.checked ? root.theme.accent : "transparent"
               }
               Icon {

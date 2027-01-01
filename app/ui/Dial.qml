@@ -15,6 +15,7 @@ Item {
   signal picked(real value)
 
   implicitHeight: 32
+  opacity: enabled ? 1 : 0.45
   activeFocusOnTab: true
   Accessible.role: Accessible.Slider
   Accessible.name: name
@@ -27,15 +28,15 @@ Item {
 
   readonly property real place: to > from ? (Math.max(from, Math.min(to, shown)) - from) / (to - from) : 0
 
-  Sunken {
+  Rectangle {
     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-    theme: root.theme
-    height: 10
-    radius: 5
+    height: 6
+    radius: 3
+    color: root.theme.line
     Rectangle {
-      width: knob.x + 13
+      width: knob.x + knob.width / 2
       height: parent.height
-      radius: 5
+      radius: 3
       color: root.theme.accent
     }
   }
@@ -46,11 +47,8 @@ Item {
     width: 26
     height: 26
     radius: 13
-    border { width: root.activeFocus ? 2 : 1; color: root.activeFocus ? root.theme.accent : Qt.rgba(0, 0, 0, 0.3) }
-    gradient: Gradient {
-      GradientStop { position: 0; color: "#ffffff" }
-      GradientStop { position: 1; color: "#b6bbc7" }
-    }
+    color: root.theme.foreground
+    border { width: 4; color: root.activeFocus ? root.theme.accent : root.theme.background }
   }
   MouseArea {
     id: area

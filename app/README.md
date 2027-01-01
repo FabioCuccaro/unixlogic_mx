@@ -36,7 +36,7 @@ Facoltativo: `{"result":"pressed","key":"thumb"}` quando si preme un pulsante su
 
 ## Differenze dal design
 
-- **Accelerazione** non c'è: dipende da Hyprland, non dal mouse.
+- **Accelerazione** non c'è: dipende da Hyprland, non dal mouse. Al posto della curva della proposta ci sono le velocità rapide.
 - **Easy-Switch** mostra solo la posizione attuale: il servizio non sa ancora cambiare computer né leggere i nomi.
 - **Impostazioni** mostra solo ciò che esiste: file, profili e stato. Mancano avvio automatico e notifiche.
 

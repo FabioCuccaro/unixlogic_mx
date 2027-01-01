@@ -6,6 +6,9 @@ Shape {
   property string name
   property color color
   readonly property var paths: ({
+    home: "M3 9L10 3L17 9V17H12V12H8V17H3Z",
+    profiles: "M3 4H17V16H3ZM3 8H17",
+    forth: "M8 5L13 10L8 15",
     buttons: "M6 3H14A4 4 0 0 1 17 7V13A4 4 0 0 1 14 17H6A4 4 0 0 1 3 13V7A4 4 0 0 1 6 3ZM10 3V9M3 9H17",
     pointer: "M4 3L16 9L11 11L9 16Z",
     scroll: "M10 2V18M6 6L10 2L14 6M6 14L10 18L14 14",

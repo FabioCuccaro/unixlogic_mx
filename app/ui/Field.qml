@@ -1,14 +1,15 @@
 import QtQuick
 
 // A line of text, sent with Enter.
-Sunken {
+Well {
   id: root
   property string name
   property string hint
   property alias text: input.text
   signal accepted(string text)
   implicitHeight: 44
-  border.color: input.activeFocus ? theme.accent : Qt.rgba(0, 0, 0, theme.shadow * 0.7)
+  radius: 12
+  border { width: input.activeFocus ? 2 : 1; color: input.activeFocus ? theme.accent : theme.line }
   function focusInput() { input.forceActiveFocus() }
   TextInput {
     id: input

@@ -2,11 +2,8 @@ import QtQuick
 
 FormPage {
   id: root
-  title: "Puntamento"
   readonly property var range: app.mouse && app.mouse.dpi_range ? app.mouse.dpi_range : { min: 200, max: 8000, step: 50 }
-  // Without an entry in the file the mouse keeps its own speed.
-  readonly property int dpi: app.effective(["pointer", "dpi"]) ?? (app.mouse && app.mouse.dpi ? app.mouse.dpi : 1000)
-  caption: "Sensore ottico, da " + range.min + " a " + range.max + " DPI"
+  caption: "Sensore ottico,\nda " + range.min + " a " + range.max + " DPI"
 
   Card {
     theme: root.theme
@@ -37,31 +34,19 @@ FormPage {
       from: root.range.min
       to: root.range.max
       step: root.range.step
-      value: root.dpi
+      value: root.app.dpi
       onPicked: value => root.app.change(["pointer", "dpi"], Math.round(value))
     }
-    Flow {
+    Item {
       width: parent.width
-      spacing: 8
-      topPadding: 14
-      bottomPadding: 12
-      Repeater {
-        model: [800, 1000, 1600, 3200]
-        PushButton {
-          required property int modelData
-          theme: root.theme
-          name: String(modelData)
-          checked: root.dpi === modelData
-          enabled: root.app.service.online
-          onClicked: root.app.change(["pointer", "dpi"], modelData)
-        }
-      }
+      height: 168
+      SpeedBars { anchors { fill: parent; topMargin: 16; bottomMargin: 8 } app: root.app }
     }
   }
-  Sunken {
+  Surface {
     theme: root.theme
     width: parent.width
-    height: Math.max(140, root.viewHeight - 300)
+    height: Math.max(140, root.viewHeight - 316)
     Label {
       anchors { left: parent.left; right: parent.right; margins: 16; verticalCenter: parent.verticalCenter }
       horizontalAlignment: Text.AlignHCenter

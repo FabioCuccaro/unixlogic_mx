@@ -4,15 +4,15 @@ Control {
   id: root
   property string text: name
   property bool primary: false
+  property real rounding: 12
+  focusRadius: rounding
   implicitWidth: label.implicitWidth + 32
   implicitHeight: 44
-  Raised {
+  Surface {
     anchors.fill: parent
     theme: root.theme
-    radius: 7
-    depth: 3
-    upper: root.primary ? Qt.lighter(root.theme.accent, 1.12) : root.theme.buttonTop
-    lower: root.primary ? Qt.darker(root.theme.accent, 1.08) : root.theme.buttonBottom
+    radius: root.rounding
+    color: root.primary ? root.theme.accent : root.hovered ? root.theme.line : root.theme.button
     outline: root.checked ? root.theme.accent : "transparent"
   }
   Label {

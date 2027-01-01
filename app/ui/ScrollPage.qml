@@ -3,23 +3,13 @@ import "Actions.js" as Actions
 
 FormPage {
   id: root
-  title: "Scorrimento"
   caption: "Le due rotelle si regolano separatamente"
   marked: ["middle", "thumbwheel"]
 
-  // The service writes 255 for a wheel that never turns free.
-  readonly property int never: 255
-  readonly property var threshold: app.effective(["wheel", "smartshift"])
-  readonly property string mode: {
-    const mode = app.effective(["wheel", "mode"])
-    if (mode === "free") return "free"
-    if (threshold !== undefined) return threshold === never ? "ratchet" : "smartshift"
-    return app.mouse && app.mouse.wheel ? app.mouse.wheel : "smartshift"
-  }
   function setMode(value) {
     const entries = [{ path: ["wheel", "mode"], value: value === "free" ? "free" : "ratchet" }]
-    if (value === "ratchet") entries.push({ path: ["wheel", "smartshift"], value: never })
-    if (value === "smartshift" && (threshold === undefined || threshold === never))
+    if (value === "ratchet") entries.push({ path: ["wheel", "smartshift"], value: app.never })
+    if (value === "smartshift" && (app.smartshift === undefined || app.smartshift === app.never))
       entries.push({ path: ["wheel", "smartshift"], value: 10 })
     app.changeAll(entries)
   }
@@ -30,19 +20,19 @@ FormPage {
     Setting {
       theme: root.theme
       name: "Modalità"
-      hint: ({ ratchet: "Sempre a scatti", smartshift: "A scatti, poi libera se la lanci", free: "Gira sempre senza scatti" })[root.mode]
+      hint: ({ ratchet: "Sempre a scatti", smartshift: "A scatti, poi libera se la lanci", free: "Gira sempre senza scatti" })[root.app.wheelMode]
       Segments {
         theme: root.theme
         name: "Modalità della rotella"
         options: [{ value: "ratchet", name: "Scatti" }, { value: "smartshift", name: "SmartShift" }, { value: "free", name: "Libera" }]
-        value: root.mode
+        value: root.app.wheelMode
         onPicked: value => root.setMode(value)
       }
     }
     Item {
       width: parent.width
       height: 92
-      opacity: root.mode === "smartshift" ? 1 : 0.45
+      opacity: root.app.wheelMode === "smartshift" ? 1 : 0.45
       Label { y: 12; theme: root.theme; text: "Passaggio a libera"; strong: true }
       Label { y: 12; anchors.right: parent.right; theme: root.theme; text: Math.round(dial.shown); strong: true }
       Dial {
@@ -51,10 +41,11 @@ FormPage {
         width: parent.width
         theme: root.theme
         name: "Passaggio a libera"
-        enabled: root.mode === "smartshift" && root.app.service.online
+        opacity: 1 // the whole line is dimmed
+        enabled: root.app.wheelMode === "smartshift" && root.app.service.online
         from: 1
         to: 50
-        value: root.threshold === undefined || root.threshold === root.never ? 10 : root.threshold
+        value: root.app.wheelThreshold
         onPicked: value => root.app.change(["wheel", "smartshift"], Math.round(value))
       }
       Label { y: 66; theme: root.theme; text: "Basta poco"; color: root.theme.quiet; font.pixelSize: 13 }
