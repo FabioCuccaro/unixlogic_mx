@@ -227,13 +227,30 @@ Column {
           minimum: range ? range.min : 0
           maximum: range ? range.max : 1
           integer: true
-          value: root.mouse && root.mouse.dpi ? root.mouse.dpi : 0
+          step: range ? range.step : 1
+          // The speed just asked for, shown until the mouse reports it: without
+          // it the knob would jump back to the old one for a moment.
+          property int asked: 0
+          readonly property int reported: root.mouse && root.mouse.dpi ? root.mouse.dpi : 0
+          value: asked || reported
+          onReportedChanged: if (reported === asked) asked = 0
           fillColor: tones.accent
           knobColor: tones.foreground
           trackColor: tones.line
           trackHeight: Style.space(6)
           knobSize: Style.space(20)
-          onReleased: if (range) root.widget.send({ command: "set-dpi", value: rounded })
+          onReleased: {
+            if (!range) return
+            const speed = rounded
+            root.widget.send({ command: "set-dpi", value: speed })
+            asked = speed === reported ? 0 : speed
+            patience.restart()
+          }
+          Timer { id: patience; interval: 2000; onTriggered: slider.asked = 0 }
+          Connections {
+            target: root.widget
+            function onFailureChanged() { if (root.widget.failure !== "") slider.asked = 0 }
+          }
         }
       }
     }
