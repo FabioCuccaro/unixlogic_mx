@@ -78,6 +78,11 @@ Item {
     width: parent.width + 5
     clip: true
     contentHeight: column.height + 10
+    // Scrolls down to an entry that opened below the edge.
+    function reveal(item) {
+      const end = column.y + item.y + item.height + 5
+      if (end > contentY + height) contentY = end - height
+    }
     boundsBehavior: Flickable.StopAtBounds
     Column {
       id: column
@@ -183,8 +188,10 @@ Item {
           id: typed
           required property var modelData
           readonly property bool active: Actions.kind(root.current) === modelData.kind
-          readonly property bool open: root.pending === modelData
+          // Not the same object: the list hands out copies.
+          readonly property bool open: root.pending !== null && root.pending.kind === modelData.kind
           width: column.width
+          onHeightChanged: if (open) list.reveal(typed)
           Choice {
             theme: root.theme
             width: parent.width

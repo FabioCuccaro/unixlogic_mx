@@ -183,6 +183,8 @@ Con le correzioni della PR #12.
 
 ### Ancora da correggere in `app/ui/`
 
+Punti 1 e 2 corretti dopo questa prova, ciascuno con un test che prima falliva: **da riprovare sul computer**.
+
 1. **"Tasto o combinazione", "Esegui comando", "Vai al workspace" e "Pagina del menu" non si possono usare.** Scegliere Avanti, poi una delle quattro voci: il campo di testo non si apre. In `Editor.qml`, `open: root.pending === modelData` confronta due copie dello stesso elemento, mai uguali. Basta confrontare il tipo: `root.pending !== null && root.pending.kind === modelData.kind`. Riprodotto con `QtTest` per tutte e quattro; con quella riga si aprono tutte. Manca un test.
 2. **La barra delle pagine si sposta.** A finestra stretta, passando a Easy-Switch o Impostazioni l'intestazione scende da 108 a 64 px (`Header.qml`) e le icone salgono sotto il puntatore. Proposta: altezza fissa, con "Vale per tutte le applicazioni" al posto dei profili.
 3. **Disegno del mouse non definitivo.** Fabio ha visto quello a linee della PR #10 e chiede altre proposte.

@@ -50,6 +50,17 @@ Item {
       }
       return null
     }
+    // The visible text field with this name.
+    function field(name, item) {
+      item = item || main
+      if (!item.visible) return null
+      if (item.focusInput !== undefined && item.name === name) return item
+      for (const child of item.children) {
+        const found = field(name, child)
+        if (found) return found
+      }
+      return null
+    }
     function press(name) {
       // Lets the last change settle, as a hand would.
       wait(50)
@@ -160,6 +171,39 @@ Item {
       keyClick(Qt.Key_Escape)
       compare(main.profiles.length, 3)
       verify(!find("Ghostty"))
+    }
+
+    function test_actions_with_a_value_data() {
+      return [
+        { tag: "key", name: "Tasto o combinazione", text: "ctrl+t", saved: "key:ctrl+t" },
+        { tag: "command", name: "Esegui comando", text: "foot", saved: "command:foot" },
+        { tag: "workspace", name: "Vai al workspace", text: "3", saved: "workspace:3" },
+        { tag: "menu", name: "Pagina del menu", text: "system", saved: "menu:system" }
+      ]
+    }
+    function test_actions_with_a_value(data) {
+      press("Avanti: Alza volume")
+      // Clicked without the mouse, as the line may be below the fold.
+      find(data.name).clicked()
+      // A hidden field would take the keys all the same.
+      verify(field(data.name), "the field is open")
+      wait(50)
+      const at = field(data.name).mapToItem(main, 0, 0)
+      verify(at.y + field(data.name).height < find("Annulla").mapToItem(main, 0, 0).y, "the field is in view")
+      type(data.text)
+      keyClick(Qt.Key_Return)
+      compare(service.config.buttons.forward, data.saved)
+      verify(find(data.name + ": " + data.text))
+    }
+
+    function test_the_pages_do_not_move() {
+      scene.width = 640
+      const before = find("Easy-Switch").mapToItem(scene, 0, 0).y
+      for (const page of main.pages) {
+        main.page = page.key
+        waitForRendering(scene)
+        compare(find("Easy-Switch").mapToItem(scene, 0, 0).y, before)
+      }
     }
 
     function test_the_default_action_has_one_name() {

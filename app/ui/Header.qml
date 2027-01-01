@@ -9,7 +9,8 @@ Raised {
   theme: app.theme
   radius: 0
   depth: 4
-  height: app.narrow && app.perApp ? 108 : 64
+  // The same on every page, so that the pages do not move under the pointer.
+  height: app.narrow ? 108 : 64
 
   Label {
     id: title
@@ -28,9 +29,10 @@ Raised {
     app: root.app
   }
   Label {
-    visible: !root.app.perApp && !root.app.narrow
-    x: 224
-    height: 64
+    visible: !root.app.perApp
+    x: root.app.narrow ? 24 : 224
+    y: root.app.narrow ? 60 : 0
+    height: root.app.narrow ? 44 : 64
     verticalAlignment: Text.AlignVCenter
     theme: root.theme
     text: "Vale per tutte le applicazioni"
