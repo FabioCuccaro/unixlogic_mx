@@ -135,25 +135,26 @@ BarWidget {
     function onBackgroundChanged() { palette.reload() }
   }
 
-  WidgetButton {
+  // Charging and low are never told by the colour alone.
+  readonly property string mark: charging || full ? "󱐋" : low ? "󰀦" : ""
+
+  // The same component as the computer's battery, for the same size and gaps.
+  // On a vertical bar both show the icon alone: there is no room for a text.
+  BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
     foreground: root.tone
     dimmed: root.condition === "missing"
-    readonly property string separator: root.vertical ? "\n" : " "
-    // The mouse comes last, like the icon of the computer's battery.
-    text: {
+    readonly property bool away: root.condition === "error" || root.condition === "missing"
+    text: vertical && away ? "󰍾" : "󰍽"
+    labelText: {
+      if (vertical) return ""
+      if (away) return strings.t("bar." + root.condition)
       const parts = []
-      if (root.condition === "error") parts.push(root.vertical ? "!" : strings.t("bar.error"))
-      else if (root.condition === "missing") parts.push(root.vertical ? "×" : strings.t("bar.missing"))
-      else {
-        if (root.battery) parts.push(strings.t("percent").arg(root.battery.percent))
-        if (root.charging || root.full) parts.push("󱐋")
-        if (root.low) parts.push("󰀦")
-      }
-      parts.push("󰍽")
-      return parts.join(separator)
+      if (root.battery) parts.push(strings.t("percent").arg(root.battery.percent))
+      if (root.mark) parts.push(root.mark)
+      return parts.join(" ")
     }
     // Not every text has a percentage, and arg() warns when there is no place for it.
     tooltipText: strings.t("tooltip." + (root.battery || root.condition === "error" ? root.condition : "missing"))
@@ -165,6 +166,15 @@ BarWidget {
         root.popupOpen = !root.popupOpen
       }
     }
+  }
+
+  Text {
+    visible: button.vertical && root.mark !== ""
+    anchors { left: button.horizontalCenter; leftMargin: button.visualIconSize / 2; verticalCenter: button.verticalCenter }
+    text: root.mark
+    color: root.tone
+    font.family: button.fontFamily
+    font.pixelSize: Math.round(button.fontSize * 0.6)
   }
 
   PopupCard {
