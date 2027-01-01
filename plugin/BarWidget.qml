@@ -176,11 +176,21 @@ BarWidget {
     contentWidth: popup.fittedContentWidth(Style.space(400))
     contentHeight: popup.fittedContentHeight(panel.implicitHeight)
 
-    MousePanel {
-      id: panel
-      width: parent.width
-      widget: root
-      strings: strings
+    Flickable {
+      anchors.fill: parent
+      clip: true
+      contentHeight: panel.implicitHeight
+      interactive: contentHeight > height
+      boundsBehavior: Flickable.StopAtBounds
+
+      MousePanel {
+        id: panel
+        width: parent.width
+        // The full panel needs about 685 units, edges included.
+        compact: popup.availableCardHeight > 0 && popup.availableCardHeight < Style.space(690)
+        widget: root
+        strings: strings
+      }
     }
   }
 }

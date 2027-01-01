@@ -17,6 +17,9 @@ Column {
   readonly property var controls: status
     ? status.controls.slice().sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : []
 
+  // For screens where the panel would not fit at its full height.
+  property bool compact: false
+
   readonly property bool hasSpeed: mouse !== null && !!mouse.dpi_range && !!mouse.dpi
   readonly property bool hasWheel: mouse !== null && !!mouse.wheel
 
@@ -35,7 +38,7 @@ Column {
   // A flat rounded area. Depth comes from the tone alone.
   component Card: Rectangle {
     default property alias content: body.data
-    property real padding: Style.space(16)
+    property real padding: Style.space(root.compact ? 12 : 16)
     radius: Style.space(18)
     color: tones.card
     implicitHeight: body.childrenRect.height + padding * 2
@@ -52,7 +55,7 @@ Column {
     property string value
     property string control
     width: parent.width
-    implicitHeight: nameLabel.implicitHeight + Style.space(10)
+    implicitHeight: nameLabel.implicitHeight + Style.space(root.compact ? 5 : 10)
 
     Rectangle {
       anchors { fill: parent; leftMargin: -Style.space(8); rightMargin: -Style.space(8) }
