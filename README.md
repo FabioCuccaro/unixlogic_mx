@@ -8,7 +8,7 @@ Manage a Logitech MX Master 3S from [Omarchy](https://omarchy.org): what each bu
 - **In the settings window:** an action for every button, four gestures and a click for the thumb button, wheel and thumb wheel, and profiles that follow the application in use. Changes apply at once and can be undone.
 - **Behind them:** `unixlogicd`, a small user service written in Rust. It is the only part that talks to the mouse, and it never runs as root.
 
-> **Status: early (0.1.0).** Tested on one mouse, an MX Master 3S over Bluetooth. USB receivers and other models are not supported yet. In English and Italian, following the language chosen in Omarchy.
+> **Status: early (0.1.1).** Tested on one mouse, an MX Master 3S over Bluetooth. USB receivers and other models are not supported yet. In English and Italian, following the language chosen in Omarchy.
 
 ## Requirements
 
@@ -20,13 +20,16 @@ Do not run Solaar, logiops or Mouse Master at the same time: they would compete 
 
 ## Install
 
-**1. The service.** Build the package from this repository. It asks for your password to install.
+**1. The service.** Build the package from this repository. It asks for your password to install. The build starts only if the two packaging files are the ones this README was written for; they in turn accept a single commit of the source, by its id and checksum.
 
 ```sh
 cd "$(mktemp -d)"
 git clone https://github.com/FabioCuccaro/unixlogic_mx.git
 cd unixlogic_mx/packaging/aur
-makepkg -si
+sha256sum --check <<'EOF' && makepkg -si
+feba105950b8e583d1844b65fd7edc6a46191cb49c35a68b3a2413c87fade9f0  PKGBUILD
+72cdaafe5822159b30dec1a396d6a1f96ab170bfc40761e7369c9d200f50b63e  unixlogic-mx.install
+EOF
 ```
 
 It adds two programs, a systemd user unit and a [udev rule](packaging/udev/60-unixlogic.rules) that gives the user at the computer access to this mouse and to `/dev/uinput`, for the virtual keyboard that sends volume and media keys. Apply the rule and start the service:

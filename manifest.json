@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.fabiocuccaro.unixlogic-mx",
   "name": "UnixLogic MX",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Fabio Cuccaro",
   "license": "MIT",
   "description": "Buttons, gestures, speed, wheel and battery of a Logitech MX Master 3S over Bluetooth, with a profile for each application. Needs its own user service, installed separately.",

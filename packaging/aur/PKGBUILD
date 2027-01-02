@@ -1,6 +1,6 @@
 # Maintainer: Fabio Cuccaro
 pkgname=unixlogic-mx
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='User service that manages the buttons, gestures, wheel and speed of a Logitech MX Master 3S'
 arch=('x86_64')
@@ -14,9 +14,11 @@ optdepends=('hyprland: a profile for each application, workspace actions'
 # A debug package would be installed by makepkg -i and left behind by pacman -R.
 options=('!debug')
 install=$pkgname.install
-# The commit of the tag is verified by git itself.
-source=("$pkgname::git+$url.git#tag=v$pkgver")
-sha256sums=('SKIP')
+# The exact commit of this version and the checksum of its files: a tag could be
+# moved to other code. Cargo.lock does the same for the dependencies.
+_commit=8ea61107a4564bceda7d7d370a089bd1bfc8db68
+source=("$pkgname::git+$url.git#commit=$_commit")
+sha256sums=('5d9240b8d574487022d1426a2cabb366fc6a94050c03e9a42c61115f596d0fe8')
 
 prepare() {
   cd $pkgname

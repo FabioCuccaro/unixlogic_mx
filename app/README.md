@@ -48,6 +48,7 @@ Oltre a `status`, `watch` e `reload`, la finestra usa due comandi aggiunti con l
 
 - `profile` nullo indica le impostazioni di base; `value` nullo toglie la voce; `path` vuoto con `value` nullo toglie il profilo.
 - Il servizio controlla l'intero file prima di salvarlo e conserva i commenti.
+- Limiti (`crates/daemon/src/server.rs`): 32 collegamenti, 16 dei quali con `watch`, uno per collegamento. Senza `watch` un collegamento muto si chiude dopo 5 secondi; chi non legge gli aggiornamenti viene scollegato e può ricollegarsi.
 
 Facoltativo: `{"result":"pressed","key":"thumb"}` quando si preme un pulsante sul mouse. Il segnale `pressed` è già gestito in `ui/Main.qml`, manca la lettura in `Service.qml`.
 

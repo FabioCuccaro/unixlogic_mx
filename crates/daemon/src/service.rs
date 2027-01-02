@@ -3,11 +3,10 @@
 use std::{
     fs, io,
     path::{Path, PathBuf},
-    sync::mpsc,
     time::Duration,
 };
 
-use async_channel::Receiver;
+use async_channel::{Receiver, Sender};
 use async_io::Timer;
 use futures::{
     StreamExt,
@@ -81,7 +80,7 @@ struct Service {
     alerts: Alerts,
     /// Class of the focused window.
     app: String,
-    watchers: Vec<mpsc::Sender<Response>>,
+    watchers: Vec<Sender<Response>>,
     /// The last status sent to the watchers.
     published: Status,
 }
@@ -156,7 +155,8 @@ impl Service {
                     let watch = call.request == Request::Watch;
                     let response = self.answer(call.request).await;
                     // The client may be gone already.
-                    if call.reply.send(response).is_ok() && watch {
+                    if call.reply.try_send(response).is_ok() && watch {
+                        self.watchers.retain(|watcher| !watcher.is_closed());
                         self.watchers.push(call.reply);
                     }
                 }
@@ -250,7 +250,8 @@ impl Service {
         }
     }
 
-    /// Sends the status to the watchers if it changed.
+    /// Sends the status to the watchers if it changed. Never waits: a watcher
+    /// that left too many unread is dropped, which closes its connection.
     fn publish(&mut self) {
         let status = self.status();
         if status == self.published {
@@ -258,7 +259,7 @@ impl Service {
         }
         self.published = status.clone();
         self.watchers
-            .retain(|watcher| watcher.send(Response::Status(status.clone())).is_ok());
+            .retain(|watcher| watcher.try_send(Response::Status(status.clone())).is_ok());
     }
 
     fn check_battery(&mut self, battery: Battery) {
