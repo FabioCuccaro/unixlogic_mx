@@ -1,6 +1,6 @@
 # Pubblicazione sul catalogo di Omarchy
 
-Cosa serve per pubblicare UnixLogic MX su [plugins.omarchy.org](https://plugins.omarchy.org/). Aggiornato il 1° gennaio 2027 dopo la prova del pacchetto 0.1.0. **Nulla è stato inviato:** la pubblicazione parte solo quando Fabio lo chiede.
+Cosa serve per pubblicare UnixLogic MX su [plugins.omarchy.org](https://plugins.omarchy.org/). Aggiornato il 2 gennaio 2027. Inviato da Fabio il 1° gennaio: [segnalazione 20434](https://github.com/omacom/omarchy-plugin-marketplace/issues/20434). Il revisore ha chiesto due correzioni, fatte nella 0.1.1: pacchetto legato a un commit preciso e limiti ai collegamenti del servizio.
 
 Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](https://plugins.omarchy.org/develop.html), [SUBMISSION.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SUBMISSION.md), [SECURITY.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SECURITY.md) e l'esperienza di [OmArcade](https://github.com/FabioCuccaro/omarcade/blob/main/docs/marketplace.md), approvato il 4 dicembre 2026.
 
@@ -17,7 +17,7 @@ Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](
 | Compatibilità con Omarchy 4.5 e successive | ✅ nessuna segnalazione dal controllo del catalogo |
 | Finestra senza un secondo processo Quickshell | ✅ è il `panel` del plugin |
 | Controllo di sicurezza | ✅ nessun errore; richiede la revisione di un maintainer (vedi sotto) |
-| Pacchetto del servizio | ✅ 0.1.0 installato, rimosso e reinstallato sul computer di Fabio; non è su AUR |
+| Pacchetto del servizio | ✅ 0.1.0 installato, rimosso e reinstallato sul computer di Fabio; 0.1.1 costruito solo in un contenitore Arch; non è su AUR |
 | Finestra e messaggi del servizio in inglese | ✅ in inglese e in italiano, secondo la lingua di Omarchy; il registro del servizio è solo in inglese |
 | Prova pulita sul computer di Fabio | ✅ riuscita seguendo il README, senza Solaar e dopo un riavvio ([PROVE.md](PROVE.md)) |
 
@@ -26,7 +26,13 @@ Fonti: [publish.html](https://plugins.omarchy.org/publish.html), [develop.html](
 1. **Notifica di batteria scarica.** Si può provare solo quando il mouse scende al 15%; non blocca l'invio.
 2. **AUR, facoltativo.** Serve un account AUR di Fabio. Si pubblicano `PKGBUILD`, `unixlogic-mx.install` e `.SRCINFO`, creato con `makepkg --printsrcinfo`. Poi il README può usare `omarchy pkg aur add unixlogic-mx`. Senza AUR resta l'installazione con `makepkg`, già provata.
 
-Il pacchetto scarica il tag della sua versione. Se cambia il codice del servizio serve un tag nuovo, con lo stesso numero in `Cargo.toml`, `manifest.json` e `PKGBUILD`; per la sola barra o la finestra non serve, perché il plugin si installa da `main`.
+Il pacchetto compila un solo commit, scritto in `PKGBUILD` con il checksum dei suoi file; il README controlla i checksum di `PKGBUILD` e `unixlogic-mx.install`. I tag non servono più a compilare. Quando cambia il codice del servizio, nella stessa PR:
+
+1. un commit con il codice e il numero nuovo in `Cargo.toml` e `manifest.json`;
+2. un secondo commit che in `PKGBUILD` aggiorna `pkgver`, `_commit` (il commit del punto 1) e `sha256sums`, calcolato con `git -c core.abbrev=no archive --format tar COMMIT | sha256sum`, e nel README i due checksum (`sha256sum PKGBUILD unixlogic-mx.install`);
+3. l'unione con "Create a merge commit", **non** con "Squash": altrimenti il commit del punto 1 non entra in `main`.
+
+Per la sola barra o la finestra non serve, perché il plugin si installa da `main`.
 
 ## Controllo di sicurezza
 

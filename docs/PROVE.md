@@ -321,3 +321,19 @@ Osservazioni:
 Dopo un riavvio del computer, senza Solaar: il pulsante del volume funziona, quindi il permesso di `/dev/uinput` resta. All'inizio la barra diceva "away": il mouse si è collegato appena Fabio l'ha mosso.
 
 Non provato: la notifica di batteria scarica, l'aggiornamento del pacchetto.
+
+## Fase 5: pacchetto 0.1.1, correzioni chieste dal revisore (2 gennaio 2027)
+
+Prove **senza mouse**, in un contenitore Arch e con i test automatici.
+
+| Prova | Esito |
+| --- | --- |
+| `makepkg` con il commit e il checksum scritti nella ricetta | Pacchetto creato, test riusciti; dipendenze non controllate da pacman |
+| Lo stesso con un checksum sbagliato | Si ferma prima di compilare |
+| Comando del README con i file giusti | Il controllo passa |
+| Collegamenti muti, lenti o oltre il limite; chi non legge gli aggiornamenti | Chiusi o rifiutati, e i comandi degli altri funzionano (test in `server.rs`) |
+
+### Non provato
+
+- Il servizio 0.1.1 con il mouse vero, la barra e la finestra.
+- L'aggiornamento del pacchetto dalla 0.1.0.
