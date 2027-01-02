@@ -54,7 +54,7 @@ Item {
         theme: root.theme
         x: root.app.narrow ? 12 : parent.width - width - root.margin
         y: root.app.narrow ? stage.y + stage.height + 12 : 0
-        width: root.app.narrow ? parent.width - 24 : 336
+        width: root.app.narrow ? parent.width - 24 : Math.max(336, Math.min(460, parent.width * 0.27))
         height: parent.height - y - (root.app.narrow ? 12 : 24)
         Editor {
           anchors { fill: parent; margins: 20 }

@@ -1,79 +1,61 @@
 import QtQuick
 
-FormPage {
+// Everything but the buttons, on cards that fill the window: three columns,
+// two, or one. It scrolls when the cards need more room than there is.
+Item {
   id: root
-  caption: root.app.t("settings.caption")
+  required property var app
+  readonly property int margin: app.narrow ? 12 : 24
+  readonly property int gap: app.narrow ? 12 : 16
+  readonly property real inner: width - 2 * margin
+  readonly property var columns: inner >= 1040 ? [["pointer", "thumb"], ["wheel", "hosts"], ["mouse", "profiles", "state"]]
+    : inner >= 660 ? [["mouse", "pointer", "thumb", "hosts"], ["wheel", "profiles", "state"]]
+    : [["mouse", "pointer", "wheel", "thumb", "profiles", "hosts", "state"]]
+  readonly property int profileRows: app.profiles.length + 1
+  // The least height of each card, and its part of the room left over.
+  readonly property var sizes: ({
+    mouse: [150, 1], pointer: [270, 1], thumb: [276, 1], wheel: [430, 3], hosts: [178, 1],
+    profiles: [66 + Math.min(4, profileRows) * 60, columns.length === 2 || profileRows > 4 ? 1 : 0], state: [266, 0]
+  })
+  readonly property var layout: {
+    const top = app.narrow ? 12 : 0
+    const cell = (inner - gap * (columns.length - 1)) / columns.length
+    const needs = columns.map(keys => keys.reduce((sum, key) => sum + sizes[key][0], gap * (keys.length - 1)))
+    const tall = Math.max(height - top - margin, ...needs)
+    const places = {}
+    columns.forEach((keys, column) => {
+      const parts = keys.reduce((sum, key) => sum + sizes[key][1], 0)
+      let y = top
+      for (const key of keys) {
+        const high = sizes[key][0] + (columns.length === 1 ? 0 : (tall - needs[column]) * sizes[key][1] / parts)
+        places[key] = Qt.rect(margin + column * (cell + gap), y, cell, high)
+        y += high + gap
+      }
+    })
+    return { places: places, height: top + (columns.length === 1 ? needs[0] : tall) + margin }
+  }
 
-  Card {
-    theme: root.theme
-    Setting {
-      theme: root.theme
-      name: root.app.t("settings.file")
-      hint: root.app.service.file || root.app.t("settings.nofile")
-      last: true
-      Row {
-        spacing: 10
-        PushButton { theme: root.theme; name: root.app.t("settings.openfile"); enabled: root.app.service.file !== ""; onClicked: root.app.service.openFile() }
-        PushButton { theme: root.theme; name: root.app.t("settings.reload"); enabled: root.app.service.online; onClicked: root.app.service.reload() }
-      }
-    }
+  // Puts a card in its place.
+  component Place: Loader {
+    required property string card
+    readonly property rect area: root.layout.places[card]
+    x: area.x
+    y: area.y
+    width: area.width
+    height: area.height
   }
-  Label { theme: root.theme; text: root.app.t("settings.profiles"); strong: true; font.pixelSize: 16; color: root.theme.accent }
-  Card {
-    theme: root.theme
-    Setting {
-      visible: root.app.profiles.length === 0
-      theme: root.theme
-      last: true
-      name: root.app.t("settings.noprofile")
-      hint: root.app.t("settings.noprofile.hint")
-    }
-    Repeater {
-      model: root.app.profiles
-      Setting {
-        id: entry
-        required property string modelData
-        required property int index
-        theme: root.theme
-        name: root.app.profileName(modelData)
-        hint: root.app.classes(modelData).join(", ")
-        last: index === root.app.profiles.length - 1
-        PushButton {
-          // Asks once more, because a removed profile does not come back.
-          property bool sure: false
-          theme: root.theme
-          name: sure ? root.app.t("settings.confirm") : root.app.t("settings.remove")
-          enabled: root.app.service.online
-          onClicked: {
-            if (!sure) { sure = true; return }
-            root.app.history = root.app.history.filter(step => step.profile !== entry.modelData)
-            root.app.service.set(entry.modelData, [], undefined)
-          }
-          onActiveFocusChanged: if (!activeFocus) sure = false
-        }
-      }
-    }
-  }
-  Label { theme: root.theme; text: root.app.t("settings.state"); strong: true; font.pixelSize: 16; color: root.theme.accent }
-  Card {
-    theme: root.theme
-    Setting {
-      theme: root.theme
-      name: root.app.t("settings.service")
-      hint: root.app.t("settings.service.hint")
-      Label {
-        theme: root.theme
-        strong: true
-        text: root.app.service.online ? root.app.t("settings.running") : root.app.t("settings.stopped")
-        color: root.app.service.online ? root.theme.good : root.theme.bad
-      }
-    }
-    Setting {
-      theme: root.theme
-      name: root.app.t("settings.profile")
-      hint: root.app.t("settings.profile.hint")
-      last: true
-      Label { theme: root.theme; strong: true; text: root.app.status && root.app.status.profile ? root.app.profileName(root.app.status.profile) : root.app.t("profile.all") }
-    }
+
+  Flickable {
+    anchors.fill: parent
+    contentHeight: root.layout.height
+    boundsBehavior: Flickable.StopAtBounds
+    interactive: contentHeight > height
+    Place { card: "pointer"; sourceComponent: PointerCard { app: root.app } }
+    Place { card: "thumb"; sourceComponent: ThumbWheelCard { app: root.app } }
+    Place { card: "wheel"; sourceComponent: WheelCard { app: root.app } }
+    Place { card: "hosts"; sourceComponent: HostsCard { app: root.app } }
+    Place { card: "mouse"; sourceComponent: MouseCard { app: root.app } }
+    Place { card: "profiles"; sourceComponent: ProfilesCard { app: root.app } }
+    Place { card: "state"; sourceComponent: StateCard { app: root.app } }
   }
 }

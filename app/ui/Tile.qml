@@ -1,32 +1,27 @@
 import QtQuick
 
-// A card of the first page. Its title leads to the page it sums up.
+// A card with a title, and room for a note or a button at its right.
 Surface {
   id: root
   property string title
   property string icon
-  // What the title does, in words.
-  property string link
+  property string note
   default property alias content: body.data
-  signal opened()
-  Control {
-    id: head
-    x: 12
-    y: 8
-    width: parent.width - 24
-    height: 36
+  Icon { id: sign; x: 20; y: 16; name: root.icon; color: root.theme.quiet }
+  Label {
+    anchors { left: sign.right; leftMargin: 8; right: aside.left; rightMargin: 8; verticalCenter: sign.verticalCenter }
     theme: root.theme
-    name: root.link
-    onClicked: root.opened()
-    Icon { id: sign; x: 8; anchors.verticalCenter: parent.verticalCenter; name: root.icon; color: root.theme.quiet }
-    Label {
-      anchors { left: sign.right; leftMargin: 8; right: arrow.left; verticalCenter: parent.verticalCenter }
-      theme: root.theme
-      text: root.title
-      color: head.hovered ? root.theme.foreground : root.theme.quiet
-    }
-    Icon { id: arrow; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-           name: "forth"; color: head.hovered ? root.theme.accent : root.theme.trace }
+    text: root.title
+    strong: true
+  }
+  Label {
+    id: aside
+    anchors { right: parent.right; rightMargin: 20; verticalCenter: sign.verticalCenter }
+    width: Math.min(implicitWidth, root.width * 0.55)
+    theme: root.theme
+    text: root.note
+    color: root.theme.quiet
+    font.pixelSize: 13
   }
   Item {
     id: body

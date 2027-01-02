@@ -11,9 +11,9 @@ Item {
   property string selected: ""
   signal picked(string key)
 
-  readonly property real labelWidth: Math.min(164, Math.max(156, width * 0.24))
+  readonly property real labelWidth: Math.max(156, Math.min(210, width * 0.17))
   // Fits the space left by the labels on both sides.
-  readonly property real drawingWidth: Math.max(120, Math.min(360, width - 2 * labelWidth - 44, (height - 16) * 0.75))
+  readonly property real drawingWidth: Math.max(120, Math.min(460, width - 2 * labelWidth - 44, (height - 16) * 0.75))
   // The lines to the drawing must not cross each other or another control.
   readonly property var places: ({
     middle: { right: true, row: 0 }, top: { right: true, row: 1 }, thumbwheel: { right: true, row: 2 },

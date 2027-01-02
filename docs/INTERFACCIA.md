@@ -31,24 +31,20 @@ Lo stato non è mai affidato al solo colore: c'è sempre un simbolo o una parola
 
 ## Finestra (fase 4)
 
-Aspetto scelto da Fabio il 1 gennaio 2027: "Cruscotto", con una prima pagina che riassume tutto. Le immagini sono la finestra vera con dati di esempio.
+Aspetto scelto da Fabio il 1 gennaio 2027: "Cruscotto". Le pagine erano sei; a schermo intero erano troppo vuote, quindi ora sono due. Le immagini sono la finestra vera con dati di esempio.
 
-![Panoramica](interfaccia/panoramica.png)
+![Pulsanti](interfaccia/finestra.png)
 
-- **A sinistra:** le pagine come icone: Panoramica, Pulsanti, Puntamento, Scorrimento, Easy-Switch, Impostazioni. Il nome compare passando sopra o con la tastiera.
-- **In alto:** titolo della pagina, profili per applicazione, aggiunta di un'applicazione, batteria e carica.
-- **Panoramica:** una scheda per argomento, sempre con le impostazioni valide per tutte le applicazioni. Il titolo porta alla pagina; velocità, soglia della rotella e profili si usano anche da qui. Un comando del mouse apre Pulsanti con quel comando scelto.
+![Regolazioni](interfaccia/regolazioni.png)
+
+- **A sinistra:** le due pagine, icona e nome: Pulsanti e Regolazioni.
+- **In alto:** titolo della pagina, profili per applicazione, aggiunta di un'applicazione, batteria e carica (in Regolazioni stanno nella scheda del mouse).
 - **Pulsanti:** il mouse con l'azione di ogni comando collegata al suo punto e, a destra, l'editor. "Azione" mostra un elenco; "Gesti" mostra quattro direzioni e il clic.
+- **Regolazioni:** una scheda per argomento: puntatore, rotella principale, rotella del pollice, Easy-Switch, mouse e batteria, profili, stato del servizio. Puntatore e rotelle valgono per il profilo scelto, il resto per tutti.
 
-| Pagina | Immagine |
-| --- | --- |
-| Pulsanti | [finestra.png](interfaccia/finestra.png) |
-| Puntamento | [puntamento.png](interfaccia/puntamento.png) |
-| Scorrimento | [scorrimento.png](interfaccia/scorrimento.png) |
-| Easy-Switch | [easy-switch.png](interfaccia/easy-switch.png) |
-| Impostazioni | [impostazioni.png](interfaccia/impostazioni.png) |
-| Finestra affiancata, 640 px | [finestra-stretta.png](interfaccia/finestra-stretta.png) |
-| Tema chiaro | [tema-chiaro.png](interfaccia/tema-chiaro.png) |
+Le schede stanno su tre colonne, due o una secondo la larghezza, e si allungano per riempire la finestra. Se non ci stanno, la pagina scorre.
+
+Altre immagini: [finestra affiancata, 640 px](interfaccia/finestra-stretta.png) e [tema chiaro](interfaccia/tema-chiaro.png).
 
 Comportamento:
 
@@ -71,7 +67,7 @@ Comportamento:
 | Testo secondario | miscela 80% |
 | Parte incassata (selettori, campi di testo) | `bg` |
 
-- Alcune schede hanno la tinta di un colore del tema al 13%: `accent` per il mouse, verde per la batteria in carica, giallo per la rotella.
+- Alcune schede hanno la tinta di un colore del tema al 13%: `accent` per il mouse, verde se è in carica, giallo se è scarico.
 - Angoli: schede 18 px, pulsanti 12 px, selettori 14 px, profili rotondi.
 - L'elemento attivo è pieno di `accent`; quello selezionato ha un bordo `accent` di 2 px.
 
@@ -109,7 +105,8 @@ Centro dei comandi nel riquadro di 360 × 480:
 ## Da rifinire
 
 - [x] Fedeltà e resa del disegno del mouse
-- [x] Pagine Puntamento, Scorrimento, Easy-Switch e Impostazioni
+- [x] Pagina Regolazioni
+- [ ] Due pagine provate sul computer di Fabio
 - [x] Finestra stretta o affiancata ad altre
 - [ ] Icone, spaziature e proporzioni, confrontate con i pannelli di Omarchy sul computer di Fabio
 - [x] Pannello nella barra con lo stesso aspetto della finestra

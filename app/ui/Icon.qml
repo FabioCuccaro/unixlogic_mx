@@ -6,12 +6,11 @@ Shape {
   property string name
   property color color
   readonly property var paths: ({
-    home: "M3 9L10 3L17 9V17H12V12H8V17H3Z",
     profiles: "M3 4H17V16H3ZM3 8H17",
-    forth: "M8 5L13 10L8 15",
     buttons: "M6 3H14A4 4 0 0 1 17 7V13A4 4 0 0 1 14 17H6A4 4 0 0 1 3 13V7A4 4 0 0 1 6 3ZM10 3V9M3 9H17",
     pointer: "M4 3L16 9L11 11L9 16Z",
     scroll: "M10 2V18M6 6L10 2L14 6M6 14L10 18L14 14",
+    sideways: "M2 10H18M6 6L2 10L6 14M14 6L18 10L14 14",
     hosts: "M2 4H13V11H2ZM5 14H10M12 8H18V16H12Z",
     settings: "M3 6H17M3 14H17M7 4V8M13 12V16",
     up: "M10 16V4M5 9L10 4L15 9",
