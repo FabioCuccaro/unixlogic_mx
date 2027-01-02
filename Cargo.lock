@@ -786,7 +786,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "unixlogic-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -796,7 +796,7 @@ dependencies = [
 
 [[package]]
 name = "unixlogic-hid"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-channel",
  "async-io",
@@ -807,7 +807,7 @@ dependencies = [
 
 [[package]]
 name = "unixlogic-probe"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-channel",
  "async-io",
@@ -820,7 +820,7 @@ dependencies = [
 
 [[package]]
 name = "unixlogicctl"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "unixlogic-core",
@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "unixlogicd"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-channel",
  "async-io",
